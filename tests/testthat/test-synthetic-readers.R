@@ -69,3 +69,17 @@ test_that("individual reader filters without returning the filter column", {
   result <- read_slf_individual("2324", "age", partnerships = "S37000001")
   expect_identical(result, tibble::tibble(age = c(45L, 72L, 60L)))
 })
+
+test_that("FALSE returns a lazy dataset query", {
+  local_slf_files()
+  query <- read_slf_episode("2324", as_data_frame = FALSE)
+  expect_s3_class(query, "arrow_dplyr_query")
+  expect_identical(
+    query |>
+      dplyr::filter(recid == "01B") |>
+      dplyr::select(anon_chi) |>
+      dplyr::collect(),
+    tibble::tibble(anon_chi = c("A", "B", ""))
+  )
+  expect_true(inherits(dplyr::compute(query), "Table"))
+})
