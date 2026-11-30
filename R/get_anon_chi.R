@@ -31,7 +31,8 @@ get_anon_chi <- function(
   if (check) {
     if (rlang::is_installed("phsmethods")) {
       checked <- phsmethods::chi_check(unique_values)
-      invalid <- !(checked %in% c("Valid CHI", "Missing (Blank)", "Missing (NA)"))
+      invalid <- !(checked %in%
+        c("Valid CHI", "Missing (Blank)", "Missing (NA)"))
       if (any(invalid)) {
         counts <- tabulate(index, nbins = length(unique_values))
         n_invalid <- sum(counts[invalid])
@@ -40,7 +41,9 @@ get_anon_chi <- function(
         )
       }
     } else {
-      cli::cli_warn("CHI validation skipped because {.pkg phsmethods} is unavailable.")
+      cli::cli_warn(
+        "CHI validation skipped because {.pkg phsmethods} is unavailable."
+      )
     }
   }
 
@@ -49,10 +52,15 @@ get_anon_chi <- function(
 }
 
 convert_chi_to_anon_chi <- function(chi) {
-  vapply(chi, function(value) {
-    if (is.na(value) || !nzchar(value)) {
-      return(NA_character_)
-    }
-    openssl::base64_encode(value)
-  }, character(1), USE.NAMES = FALSE)
+  vapply(
+    chi,
+    function(value) {
+      if (is.na(value) || !nzchar(value)) {
+        return(NA_character_)
+      }
+      openssl::base64_encode(value)
+    },
+    character(1),
+    USE.NAMES = FALSE
+  )
 }
