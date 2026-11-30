@@ -44,7 +44,8 @@ read_slf <- function(
       c(
         "x" = "{?The/Some of the} {cli::qty(length(year))} file{?s} you
         requested don't exist or you don't have permission to read {?it/them}.",
-        ">" = "Please check: {.file {names(files_exist[!files_exist])}}"
+        ">" = "Please check: {.file {file_path[!files_exist]}}",
+        "i" = "For production access, contact {.email phs.source@phs.scot}."
       ),
       call = rlang::caller_env()
     )
