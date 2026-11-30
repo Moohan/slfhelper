@@ -18,9 +18,6 @@
 #'   Keep the underlying SLFs available and unchanged until the query completes.
 #'   Row order is not guaranteed; arrange explicitly if needed.
 #'
-#' @param columns `r lifecycle::badge("deprecated")` `columns` is no
-#'   longer used, use `col_select` instead.
-#'
 #' @return The requested SLF data as a [tibble][tibble::tibble-package] or an
 #' lazy [Arrow Dataset query][arrow::open_dataset].
 #' @importFrom rlang .data
@@ -29,7 +26,6 @@ read_slf <- function(
   file_version = c("episode", "individual"),
   dev = FALSE,
   col_select = NULL,
-  columns = lifecycle::deprecated(),
   as_data_frame = TRUE,
   partnerships = NULL,
   recids = NULL
@@ -92,18 +88,8 @@ read_slf_episode <- function(
   partnerships = NULL,
   recids = NULL,
   as_data_frame = TRUE,
-  dev = FALSE,
-  columns = lifecycle::deprecated()
+  dev = FALSE
 ) {
-  if (lifecycle::is_present(columns)) {
-    lifecycle::deprecate_soft(
-      "0.10.0",
-      "read_slf_episode(columns)",
-      "read_slf_episode(col_select)"
-    )
-    col_select <- columns
-  }
-  # TODO add option to drop blank CHIs?
 
   data <- read_slf(
     year = year,
@@ -139,17 +125,8 @@ read_slf_individual <- function(
   col_select = NULL,
   partnerships = NULL,
   as_data_frame = TRUE,
-  dev = FALSE,
-  columns = lifecycle::deprecated()
+  dev = FALSE
 ) {
-  if (lifecycle::is_present(columns)) {
-    lifecycle::deprecate_soft(
-      "0.10.0",
-      "read_slf_individual(columns)",
-      "read_slf_individual(col_select)"
-    )
-    col_select <- columns
-  }
   return(
     read_slf(
       year = year,
