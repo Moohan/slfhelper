@@ -43,8 +43,7 @@ partnerships to select.}
 \item{recids}{Optional specify a recid or recids to select.}
 }
 \value{
-The requested SLF data as a \link[tibble:tibble-package]{tibble} or an
-\link[arrow:arrow-package]{Arrow Table}.
+The requested SLF data as a \link[tibble:tibble-package]{tibble} or a lazy Arrow Dataset query.
 }
 \description{
 Read a Source Linkage File
