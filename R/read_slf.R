@@ -11,7 +11,9 @@
 #' the development area (`/conf/sourcedev/Source_Linkage_File_Updates`). The
 #' default (`FALSE`) will get the production file from the usual area.
 #'
-#' @inheritParams arrow::read_parquet
+#' @param col_select A character vector or tidyselect specification of
+#'   columns to return. The default selects all columns.
+#' @param as_data_frame Return a tibble (default) or a lazy Arrow Dataset query.
 #' @details With `as_data_frame = FALSE`, the returned query is lazy. Use
 #'   `dplyr::collect()` to materialise it in R, or `dplyr::compute()` for an
 #'   Arrow Table. Unsupported Arrow expressions may need an earlier `collect()`.
@@ -90,7 +92,6 @@ read_slf_episode <- function(
   as_data_frame = TRUE,
   dev = FALSE
 ) {
-
   data <- read_slf(
     year = year,
     col_select = {{ col_select }},
