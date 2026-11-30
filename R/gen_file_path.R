@@ -33,8 +33,10 @@ gen_file_path <- function(
 
   if (dev) {
     file_dir <- fs::path(
-      getOption("slfhelper.development_dir",
-                "/conf/sourcedev/Source_Linkage_File_Updates"),
+      getOption(
+        "slfhelper.development_dir",
+        "/conf/sourcedev/Source_Linkage_File_Updates"
+      ),
       year
     )
     cli::cli_inform(

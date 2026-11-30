@@ -1,10 +1,19 @@
 # Inspect schemas only; no episode rows are loaded during query construction.
-scan_slf <- function(paths, col_select = NULL, partnerships = NULL,
-                     recids = NULL) {
+scan_slf <- function(
+  paths,
+  col_select = NULL,
+  partnerships = NULL,
+  recids = NULL
+) {
   paths <- unique(paths)
-  schemas <- purrr::map(paths, ~ arrow::open_dataset(
-    .x, format = "parquet", partitioning = NULL
-  )$schema)
+  schemas <- purrr::map(
+    paths,
+    ~ arrow::open_dataset(
+      .x,
+      format = "parquet",
+      partitioning = NULL
+    )$schema
+  )
 
   fields <- unlist(purrr::map(schemas, ~ .x$fields), recursive = FALSE)
   field_names <- purrr::map_chr(fields, ~ .x$name)
@@ -15,7 +24,8 @@ scan_slf <- function(paths, col_select = NULL, partnerships = NULL,
     all_columns
   } else {
     all_columns[unname(tidyselect::eval_select(
-      selection, as.data.frame(prototype)
+      selection,
+      as.data.frame(prototype)
     ))]
   }
 
@@ -53,14 +63,22 @@ scan_slf <- function(paths, col_select = NULL, partnerships = NULL,
   schema <- arrow::schema(target)
   # Preserve source schema-level metadata for identical schemas.
   first_schema <- schemas[[1L]]
-  if (first_schema$HasMetadata &&
-      all(purrr::map_lgl(schemas, ~ identical(.x$ToString(), first_schema$ToString()) &&
-                        identical(.x$metadata, first_schema$metadata)))) {
+  if (
+    first_schema$HasMetadata &&
+      all(purrr::map_lgl(
+        schemas,
+        ~ identical(.x$ToString(), first_schema$ToString()) &&
+          identical(.x$metadata, first_schema$metadata)
+      ))
+  ) {
     schema <- schema$WithMetadata(first_schema$metadata)
   }
 
   query <- arrow::open_dataset(
-    paths, format = "parquet", schema = schema, partitioning = NULL
+    paths,
+    format = "parquet",
+    schema = schema,
+    partitioning = NULL
   )
   if (!is.null(recids)) {
     query <- dplyr::filter(query, .data$recid %in% !!recids)
