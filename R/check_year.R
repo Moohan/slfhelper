@@ -8,6 +8,9 @@ check_year <- function(year, call = rlang::caller_env()) {
   min_full_year <- "1415"
   min_year <- "1112"
 
+  if (length(year) == 0L) {
+    cli::cli_abort("Supply at least one financial year.", call = call)
+  }
   formatted_year <- format_year(year)
 
   year_first_part <- as.integer(substring(formatted_year, 1L, 2L))
