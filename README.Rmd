@@ -149,14 +149,14 @@ library(slfhelper)
 # Add real CHI numbers to a SLF
 ep_1718 <- read_slf_episode(c("1718", "1819", "1920"),
   col_select = c("year", "anon_chi", "demographic_cohort")
-) %>%
+) |>
   get_chi()
 
 # Change chi numbers from the data above back to anon_chi
-ep_1718_anon <- ep_1718 %>%
+ep_1718_anon <- ep_1718 |>
   get_anon_chi(chi_var = "chi")
 
 # Add anon_chi to the cohort sample
-chi_cohort <- chi_cohort %>%
+chi_cohort <- chi_cohort |>
   get_anon_chi(chi_var = "upi_number")
 ```
