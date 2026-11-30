@@ -126,3 +126,11 @@ You should be using the `column` argument when reading in data to increase the r
 If you would like any changes made to any existing packs, please [open an issue on GitHub](https://github.com/Public-Health-Scotland/slfhelper/issues).
 
 If you would like to suggest any additional variable packs, either [open an issue](https://github.com/Public-Health-Scotland/slfhelper/issues), or even [submit a pull request](https://usethis.r-lib.org/articles/pr-functions.html)!
+
+## Selecting variables across historical files
+
+Use `dplyr::all_of(demog_vars)` for strict selection, or
+`dplyr::any_of(demog_vars)` if variables may be unavailable. The demographic
+pack describes the current file schema, including the 2022 urban-rural
+classification. Historical classifications are different variables and are not
+automatically renamed or treated as equivalent.
