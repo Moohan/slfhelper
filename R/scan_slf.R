@@ -52,8 +52,11 @@ scan_slf <- function(paths, col_select = NULL, partnerships = NULL,
   })
   schema <- arrow::schema(target)
   # Preserve source schema-level metadata for identical schemas.
-  if (all(purrr::map_lgl(schemas, ~ .x$Equals(schemas[[1L]])))) {
-    schema <- schema$WithMetadata(schemas[[1L]]$metadata)
+  first_schema <- schemas[[1L]]
+  if (first_schema$HasMetadata &&
+      all(purrr::map_lgl(schemas, ~ identical(.x$ToString(), first_schema$ToString()) &&
+                        identical(.x$metadata, first_schema$metadata)))) {
+    schema <- schema$WithMetadata(first_schema$metadata)
   }
 
   query <- arrow::open_dataset(
