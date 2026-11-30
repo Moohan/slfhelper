@@ -27,26 +27,38 @@ get_chi <- function(data, anon_chi_var = "anon_chi", drop = TRUE) {
 }
 
 convert_anon_chi_to_chi <- function(anon_chi) {
-  vapply(anon_chi, function(value) {
-    if (is.na(value) || !nzchar(value)) {
-      return(NA_character_)
-    }
-    tryCatch({
-      decoded <- openssl::base64_decode(value)
-      # Retain the existing encoding for SLF digit strings, including zeros.
-      if (!identical(openssl::base64_encode(decoded), value)) {
-        stop("Invalid encoding")
+  vapply(
+    anon_chi,
+    function(value) {
+      if (is.na(value) || !nzchar(value)) {
+        return(NA_character_)
       }
-      rawToChar(decoded)
-    }, error = function(e) {
-      cli::cli_abort("Invalid Base64 identifier supplied to get_chi().")
-    })
-  }, character(1), USE.NAMES = FALSE)
+      tryCatch(
+        {
+          decoded <- openssl::base64_decode(value)
+          # Retain the existing encoding for SLF digit strings, including zeros.
+          if (!identical(openssl::base64_encode(decoded), value)) {
+            stop("Invalid encoding")
+          }
+          rawToChar(decoded)
+        },
+        error = function(e) {
+          cli::cli_abort("Invalid Base64 identifier supplied to get_chi().")
+        }
+      )
+    },
+    character(1),
+    USE.NAMES = FALSE
+  )
 }
 
 validate_identifier_columns <- function(data, from, to) {
-  if (!is.character(from) || length(from) != 1L || is.na(from) ||
-      !from %in% names(data)) {
+  if (
+    !is.character(from) ||
+      length(from) != 1L ||
+      is.na(from) ||
+      !from %in% names(data)
+  ) {
     cli::cli_abort("The source identifier column does not exist.")
   }
   if (to %in% names(data)) {
@@ -58,8 +70,11 @@ validate_identifier_columns <- function(data, from, to) {
 }
 
 finish_identifier_conversion <- function(data, from, to, drop) {
-  data <- dplyr::relocate(data, tidyselect::all_of(to),
-                          .after = tidyselect::all_of(from))
+  data <- dplyr::relocate(
+    data,
+    tidyselect::all_of(to),
+    .after = tidyselect::all_of(from)
+  )
   if (drop) {
     data <- dplyr::select(data, -tidyselect::all_of(from))
   }

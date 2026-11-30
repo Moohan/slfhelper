@@ -17,13 +17,24 @@ test_that("Can get CHI numbers for an arbitrary set of anon_chi numbers", {
   )
 
   expected <- c(
-    "2601211618", "2210680631", "1410920754", "3112358158",
-    "0112418156", "0612732243", "2310474015", "2411063698",
-    "3801112374", "2311161233", NA_character_, NA_character_
+    "2601211618",
+    "2210680631",
+    "1410920754",
+    "3112358158",
+    "0112418156",
+    "0612732243",
+    "2310474015",
+    "2411063698",
+    "3801112374",
+    "2311161233",
+    NA_character_,
+    NA_character_
   )
   expect_identical(get_chi(data), tibble::tibble(chi = expected))
-  expect_identical(get_chi(data, drop = FALSE),
-                   dplyr::mutate(data, chi = expected))
+  expect_identical(
+    get_chi(data, drop = FALSE),
+    dplyr::mutate(data, chi = expected)
+  )
 })
 
 skip_on_ci()
