@@ -1,7 +1,7 @@
-touchstone::branches_install()
+touchstone::branch_install()
 touchstone::pin_assets("touchstone/fixtures.R", "touchstone/workloads.R")
-fixtures <- touchstone::path_pinned_asset("fixtures.R")
-workloads <- touchstone::path_pinned_asset("workloads.R")
+fixtures <- touchstone::path_pinned_asset("touchstone", "fixtures.R")
+workloads <- touchstone::path_pinned_asset("touchstone", "workloads.R")
 source(fixtures)
 dir <- tempfile("slf-benchmark-")
 make_fixtures(dir, as.integer(Sys.getenv("SLF_BENCH_ROWS", "100000")))
@@ -16,4 +16,4 @@ for (name in c("national", "local", "wide", "lazy", "individual")) {
     n = 5
   )
 }
-touchstone::benchmarks_analyze()
+touchstone::benchmark_analyze()

@@ -5,8 +5,14 @@ local_slf_files <- function(.env = parent.frame()) {
     year = rep("2324", 6),
     anon_chi = c("A", "A", "B", "C", NA, ""),
     recid = c("01B", "GLS", "01B", "HC", "DD", "01B"),
-    hscp2018 = c("S37000001", "S37000002", "S37000001",
-                 "S37000003", "S37000002", "S37000001"),
+    hscp2018 = c(
+      "S37000001",
+      "S37000002",
+      "S37000001",
+      "S37000003",
+      "S37000002",
+      "S37000001"
+    ),
     age = c(45, 45, 72, 81, NA, 60),
     yearstay = c(5, 2, 10, NA, 3, 1)
   )
@@ -25,8 +31,10 @@ local_slf_files <- function(.env = parent.frame()) {
   }
   testthat::local_mocked_bindings(
     gen_file_path = function(year, file_version, ...) {
-      file.path(dir, paste0("source-", file_version, "-file-",
-                            format_year(year), ".parquet"))
+      file.path(
+        dir,
+        paste0("source-", file_version, "-file-", format_year(year), ".parquet")
+      )
     },
     .package = "slfhelper",
     .env = .env
@@ -41,8 +49,12 @@ test_that("episode projection and hidden filter columns work", {
     dplyr::select(anon_chi, age) |>
     dplyr::mutate(age = as.integer(age))
   expect_identical(
-    read_slf_episode("2324", c("anon_chi", "age"),
-                     partnerships = "S37000001", recids = "01B"),
+    read_slf_episode(
+      "2324",
+      c("anon_chi", "age"),
+      partnerships = "S37000001",
+      recids = "01B"
+    ),
     expected
   )
   expect_identical(
@@ -54,14 +66,20 @@ test_that("episode projection and hidden filter columns work", {
 
 test_that("multiple years and Arrow pipelines work", {
   local_slf_files()
-  result <- read_slf_episode(c("2324", "2425"), c("year", "yearstay"),
-                             recids = "01B", as_data_frame = FALSE) |>
+  result <- read_slf_episode(
+    c("2324", "2425"),
+    c("year", "yearstay"),
+    recids = "01B",
+    as_data_frame = FALSE
+  ) |>
     dplyr::group_by(year) |>
     dplyr::summarise(beddays = sum(yearstay), .groups = "drop") |>
     dplyr::collect() |>
     dplyr::arrange(year)
-  expect_equal(result, tibble::tibble(year = c("2324", "2425"),
-                                     beddays = c(16, 16)))
+  expect_equal(
+    result,
+    tibble::tibble(year = c("2324", "2425"), beddays = c(16, 16))
+  )
 })
 
 test_that("individual reader filters without returning the filter column", {
