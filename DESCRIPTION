@@ -52,3 +52,4 @@ Language: en-GB
 LazyData: true
 Roxygen: list(markdown = TRUE, roclets = c("collate","namespace", "rd",
     "vignette" ))
+Config/roxygen2/version: 8.1.1

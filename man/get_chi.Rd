@@ -18,9 +18,11 @@ should be dropped - default is TRUE}
 \value{
 a \link[tibble:tibble-package]{tibble}
 }
-\details{Base64 identifiers are reversible and must be handled as sensitive data.}
 \description{
 Match on CHI numbers to a dataset using anon_chi
+}
+\details{
+Base64 identifiers are reversible and must be handled as sensitive data.
 }
 \examples{
 \dontrun{

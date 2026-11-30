@@ -25,7 +25,8 @@ using \code{\link[=format_year]{format_year()}}.}
 the development area (\verb{/conf/sourcedev/Source_Linkage_File_Updates}). The
 default (\code{FALSE}) will get the production file from the usual area.}
 
-\item{col_select}{A character vector or tidyselect specification of columns to return. The default selects all columns.}
+\item{col_select}{A character vector or tidyselect specification of
+columns to return. The default selects all columns.}
 
 \item{as_data_frame}{Return a tibble (default) or a lazy Arrow Dataset query.}
 
@@ -35,11 +36,16 @@ partnerships to select.}
 \item{recids}{Optional specify a recid or recids to select.}
 }
 \value{
-The requested SLF data as a \link[tibble:tibble-package]{tibble} or a lazy Arrow Dataset query.
-}
-\details{
-With \code{as_data_frame = FALSE}, use \code{dplyr::collect()} to materialise the query in R, or \code{dplyr::compute()} for an Arrow Table. Unsupported Arrow expressions may need an earlier \code{collect()}. Keep the underlying SLFs available until execution. Row order is not guaranteed; arrange explicitly if needed.
+The requested SLF data as a \link[tibble:tibble-package]{tibble} or an
+lazy \link[arrow:open_dataset]{Arrow Dataset query}.
 }
 \description{
 Read a Source Linkage File
+}
+\details{
+With \code{as_data_frame = FALSE}, the returned query is lazy. Use
+\code{dplyr::collect()} to materialise it in R, or \code{dplyr::compute()} for an
+Arrow Table. Unsupported Arrow expressions may need an earlier \code{collect()}.
+Keep the underlying SLFs available and unchanged until the query completes.
+Row order is not guaranteed; arrange explicitly if needed.
 }
