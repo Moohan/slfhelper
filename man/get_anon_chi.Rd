@@ -13,7 +13,7 @@ get_anon_chi(chi_cohort, chi_var = "chi", drop = TRUE, check = TRUE)
 (default is chi).}
 
 \item{drop}{Optional boolean indicating whether the existing \code{chi_var}
-should be dropped - default is TRUE.}
+should be dropped - default is TRUE. If unavailable, warn and continue without validation.}
 
 \item{check}{Optional boolean, should the CHIs be checked using
 \code{\link[phsmethods:chi_check]{phsmethods::chi_check()}} - default is TRUE.}
@@ -21,12 +21,13 @@ should be dropped - default is TRUE.}
 \value{
 a \link[tibble:tibble-package]{tibble}
 }
+\details{The resulting identifier is reversible Base64, not anonymisation.}
 \description{
 Match on anon_chi to a dataset using CHI numbers
 }
 \examples{
 \dontrun{
-chi_cohort \%>\% get_anon_chi()
-chi_cohort \%>\% get_anon_chi(chi_var = "upi_number")
+chi_cohort |> get_anon_chi()
+chi_cohort |> get_anon_chi(chi_var = "upi_number")
 }
 }
