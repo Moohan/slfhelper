@@ -43,13 +43,13 @@ slf_extract1 <- read_slf_episode(c("1819", "1920"),
   ),
   # return a lazy Arrow query
   as_data_frame = FALSE
-) %>%
+) |>
   # Filter for non-elective and elective episodes
-  dplyr::filter(cij_pattype == "Non-Elective" | cij_pattype == "Elective") %>%
+  dplyr::filter(cij_pattype == "Non-Elective" | cij_pattype == "Elective") |>
   # Group by year and cij_pattype for analysis
-  dplyr::group_by(year, cij_pattype) %>%
+  dplyr::group_by(year, cij_pattype) |>
   # summarise bedday totals
-  dplyr::summarise(beddays = sum(yearstay)) %>%
+  dplyr::summarise(beddays = sum(yearstay)) |>
   # collect the arrow table
   dplyr::collect()
 
@@ -65,11 +65,11 @@ slf_extract2 <- read_slf_episode(c("1819", "1920"),
   ),
   # return a lazy Arrow query
   as_data_frame = TRUE # which is default
-) %>%
+) |>
   # Filter for non-elective and elective episodes
-  dplyr::filter(cij_pattype == "Non-Elective" | cij_pattype == "Elective") %>%
+  dplyr::filter(cij_pattype == "Non-Elective" | cij_pattype == "Elective") |>
   # Group by year and cij_pattype for analysis
-  dplyr::group_by(year, cij_pattype) %>%
+  dplyr::group_by(year, cij_pattype) |>
   # summarise bedday totals
   dplyr::summarise(beddays = sum(yearstay))
 ```
