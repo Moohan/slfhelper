@@ -18,7 +18,11 @@ knitr::opts_chunk$set(
 
 The SLFs are available in parquet format. The {arrow} package gives some extra features which can speed up and reduce memory usage even further. You can read only specific columns `read_parquet(file, col_select = c(var1, var2))`.
 
-Using arrow's 'Arrow Table' feature, you can speed up analysis efficiently. To do this, specify `as_data_frame = FALSE` when using SLFhelper and `dplyr::collect()` to read the data.
+With `as_data_frame = FALSE`, slfhelper returns a lazy Arrow Dataset query.
+Use supported dplyr operations to filter, select and summarise before collecting.
+The underlying Parquet files must remain available until execution. Unsupported
+Arrow expressions may require an earlier `collect()`; use `compute()` to obtain
+an in-memory Arrow Table. Row order is not guaranteed.
 
 #### For example:
 
@@ -37,7 +41,7 @@ slf_extract1 <- read_slf_episode(c("1819", "1920"),
     "year", "anon_chi", "recid",
     "yearstay", "age", "cij_pattype"
   ),
-  # return an arrow table
+  # return a lazy Arrow query
   as_data_frame = FALSE
 ) %>%
   # Filter for non-elective and elective episodes
@@ -59,7 +63,7 @@ slf_extract2 <- read_slf_episode(c("1819", "1920"),
     "year", "anon_chi", "recid",
     "yearstay", "age", "cij_pattype"
   ),
-  # return an arrow table
+  # return a lazy Arrow query
   as_data_frame = TRUE # which is default
 ) %>%
   # Filter for non-elective and elective episodes
@@ -70,11 +74,4 @@ slf_extract2 <- read_slf_episode(c("1819", "1920"),
   dplyr::summarise(beddays = sum(yearstay))
 ```
 
-By specifying `as_data_frame = FALSE` when using reading SLF functions, one enjoys great advantages of `parquet` files. One of the advantages is fast query processing by reading only the necessary columns rather than entire rows. The table below demonstrates the huge impact of those advantages.
-
-|                         | Time consumption (seconds) | Memory usage (MiB) |
-|-------------------------|:--------------------------:|:------------------:|
-| `as_data_frame = TRUE`  |            4.46            |        553         |
-| `as_data_frame = FALSE` |            1.82            |        0.43        |
-
-: Comparison of different ways of reading SLF files
+Use `as_data_frame = FALSE` to defer execution until the final `collect()`. This allows Arrow to scan only the necessary columns and matching row groups where possible. Actual time and peak process memory depend on the query, file layout and storage. The package's synthetic benchmarks measure peak RSS as well as elapsed time.
