@@ -1,0 +1,61 @@
+name: SLF benchmarks
+
+on:
+  pull_request:
+    paths:
+      - 'R/**'
+      - 'DESCRIPTION'
+      - 'touchstone/**'
+      - '.github/workflows/slf-benchmarks.yaml'
+  workflow_dispatch:
+    inputs:
+      rows:
+        description: Rows per synthetic annual file
+        default: '500000'
+        type: choice
+        options: ['100000', '500000', '1000000']
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SLF_BENCH_ROWS: ${{ inputs.rows || '100000' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.6.1'
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::remotes
+      - name: Compare peak memory and elapsed time
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/slf-base-lib" "$RUNNER_TEMP/slf-head-lib"
+          git worktree add --detach "$RUNNER_TEMP/slf-base" "$BASE_SHA"
+          R CMD INSTALL --library="$RUNNER_TEMP/slf-base-lib" "$RUNNER_TEMP/slf-base"
+          R CMD INSTALL --library="$RUNNER_TEMP/slf-head-lib" .
+          Rscript touchstone/measure.R generate "$RUNNER_TEMP/slf-fixtures"
+          {
+            echo '### Peak process RSS and elapsed time'
+            echo 'Local synthetic files; not a network storage benchmark.'
+            echo '```'
+            for workload in national local wide lazy individual; do
+              for version in base head; do
+                echo "$version / $workload"
+                R_LIBS="$RUNNER_TEMP/slf-$version-lib:${R_LIBS:-}" /usr/bin/time -f 'peak_rss_kib=%M elapsed_seconds=%e' Rscript touchstone/measure.R "$workload" "$RUNNER_TEMP/slf-fixtures" 2>&1
+              done
+            done
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
