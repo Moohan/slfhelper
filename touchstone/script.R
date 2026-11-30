@@ -1,4 +1,4 @@
-touchstone::branch_install()
+touchstone::branch_install(install_dependencies = FALSE)
 touchstone::pin_assets("touchstone/fixtures.R", "touchstone/workloads.R")
 fixtures <- touchstone::path_pinned_asset("touchstone", "fixtures.R")
 workloads <- touchstone::path_pinned_asset("touchstone", "workloads.R")
