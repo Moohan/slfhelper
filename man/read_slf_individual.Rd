@@ -37,8 +37,7 @@ default (\code{FALSE}) will get the production file from the usual area.}
 longer used, use \code{col_select} instead.}
 }
 \value{
-The requested SLF data as a \link[tibble:tibble-package]{tibble} or an
-\link[arrow:arrow-package]{Arrow Table}.
+The requested SLF data as a \link[tibble:tibble-package]{tibble} or a lazy Arrow Dataset query.
 }
 \description{
 Read a Source Linkage individual file
