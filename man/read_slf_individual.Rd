@@ -17,16 +17,12 @@ read_slf_individual(
 which will then be returned as one file. It will be converted to short FY
 using \code{\link[=format_year]{format_year()}}.}
 
-\item{col_select}{A character vector of column names to keep, as in the
-"select" argument to \code{data.table::fread()}, or a
-\link[tidyselect:eval_select]{tidy selection specification}
-of columns, as used in \code{dplyr::select()}.}
+\item{col_select}{A character vector or tidyselect specification of columns to return. The default selects all columns.}
 
 \item{partnerships}{Optional specify a partnership (hscp2018) or
 partnerships to select.}
 
-\item{as_data_frame}{Should the function return a \code{tibble} (default) or
-an Arrow \link[arrow]{Table}?}
+\item{as_data_frame}{Return a tibble (default) or a lazy Arrow Dataset query.}
 
 \item{dev}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} Whether to get the file from
 the development area (\verb{/conf/sourcedev/Source_Linkage_File_Updates}). The
@@ -35,6 +31,9 @@ default (\code{FALSE}) will get the production file from the usual area.}
 }
 \value{
 The requested SLF data as a \link[tibble:tibble-package]{tibble} or a lazy Arrow Dataset query.
+}
+\details{
+With \code{as_data_frame = FALSE}, use \code{dplyr::collect()} to materialise the query in R, or \code{dplyr::compute()} for an Arrow Table. Unsupported Arrow expressions may need an earlier \code{collect()}. Keep the underlying SLFs available until execution. Row order is not guaranteed; arrange explicitly if needed.
 }
 \description{
 Read a Source Linkage individual file
