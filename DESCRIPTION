@@ -42,7 +42,8 @@ Suggests:
     phsmethods (>= 0.2.1),
     rmarkdown (>= 2.14),
     spelling (>= 2.2),
-    testthat (>= 3.1.4)
+    testthat (>= 3.2.0),
+    withr
 VignetteBuilder: 
     knitr
 Remotes: 
