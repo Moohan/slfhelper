@@ -51,90 +51,17 @@ read_slf <- function(
     )
   }
 
-  slf_table <- purrr::map(
-    file_path,
-    function(file_path) {
-      slf_table <- arrow::read_parquet(
-        file_path,
-        col_select = {{ col_select }},
-        as_data_frame = FALSE
-      )
-
-      selected_columns <- names(slf_table)
-
-      # Check if recid/hscp is among the selected columns
-      recid_present <- "recid" %in% selected_columns
-      hscp_present <- "hscp2018" %in% selected_columns
-      age_present <- "age" %in% selected_columns
-
-      # check if we need add extra recid/hscp to do filter
-      # remember to remove recid/hscp later
-      add_extra_recid <- !recid_present && !is.null(recids)
-      add_extra_hscp <- !hscp_present && !is.null(partnerships)
-
-      col_select2 <- if (add_extra_recid && add_extra_hscp) {
-        c("recid", "hscp2018")
-      } else if (add_extra_recid && !add_extra_hscp) {
-        c("recid")
-      } else if (!add_extra_recid && add_extra_hscp) {
-        c("hscp2018")
-      } else {
-        c("")
-      }
-
-      # If "recid" is not in col_select but was filtered by recids, ensure it's in the dataframe
-      if (!identical(col_select2, "")) {
-        # Read the "recid" and/or "hscp2018" column separately and
-        # bind with the filtered dataframe
-        slf_table <- slf_table %>%
-          cbind(
-            # bind_cols does not work
-            arrow::read_parquet(
-              file_path,
-              col_select = dplyr::all_of(col_select2),
-              as_data_frame = FALSE
-            )
-          )
-      }
-
-      # filter
-      if (!is.null(recids)) {
-        slf_table <- slf_table %>%
-          dplyr::filter(.data$recid %in% recids)
-      }
-      if (!is.null(partnerships)) {
-        slf_table <- slf_table %>%
-          dplyr::filter(.data$hscp2018 %in% partnerships)
-      }
-
-      # remove hscp recid
-      if (add_extra_recid) {
-        slf_table <- slf_table %>% dplyr::select(-c("recid"))
-      }
-      if (add_extra_hscp) {
-        slf_table <- slf_table %>% dplyr::select(-c("hscp2018"))
-      }
-
-      if (age_present) {
-        slf_table <- slf_table %>%
-          dplyr::mutate(age = as.integer(.data$age))
-      }
-
-      return(slf_table)
-    }
+  query <- scan_slf(
+    as.character(file_path),
+    col_select = {{ col_select }},
+    partnerships = partnerships,
+    recids = recids
   )
 
-  # Collapse the list to a single Arrow Table object
-  if (length(slf_table) == 1) {
-    slf_table <- slf_table[[1]]
-  } else {
-    slf_table <- purrr::reduce(slf_table, dplyr::union_all)
-  }
-
   if (as_data_frame) {
-    return(dplyr::collect(slf_table))
+    dplyr::collect(query)
   } else {
-    return(slf_table)
+    dplyr::compute(query)
   }
 }
 
