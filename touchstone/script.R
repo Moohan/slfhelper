@@ -6,13 +6,27 @@ install_benchmark_branch <- function(branch) {
   dir.create(library_dir, recursive = TRUE, showWarnings = FALSE)
   library_dir <- normalizePath(library_dir)
   worktree <- tempfile("slf-touchstone-")
-  if (system2("git", c("worktree", "add", "--detach", shQuote(worktree), shQuote(branch))) != 0L) {
+  if (
+    system2(
+      "git",
+      c("worktree", "add", "--detach", shQuote(worktree), shQuote(branch))
+    ) !=
+      0L
+  ) {
     stop("Could not check out benchmark branch: ", branch)
   }
-  on.exit(system2("git", c("worktree", "remove", "--force", shQuote(worktree))), add = TRUE)
+  on.exit(
+    system2("git", c("worktree", "remove", "--force", shQuote(worktree))),
+    add = TRUE
+  )
   status <- system2(
     file.path(R.home("bin"), "R"),
-    c("CMD", "INSTALL", shQuote(paste0("--library=", library_dir)), shQuote(worktree))
+    c(
+      "CMD",
+      "INSTALL",
+      shQuote(paste0("--library=", library_dir)),
+      shQuote(worktree)
+    )
   )
   if (status != 0L) {
     stop("Could not install benchmark branch: ", branch)
@@ -20,7 +34,10 @@ install_benchmark_branch <- function(branch) {
 }
 
 if (identical(Sys.getenv("GITHUB_ACTIONS"), "true")) {
-  for (branch in c(Sys.getenv("GITHUB_BASE_REF"), Sys.getenv("GITHUB_HEAD_REF"))) {
+  for (branch in c(
+    Sys.getenv("GITHUB_BASE_REF"),
+    Sys.getenv("GITHUB_HEAD_REF")
+  )) {
     install_benchmark_branch(branch)
   }
 } else {
