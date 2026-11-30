@@ -16,33 +16,51 @@
 #' get_chi(slf_1718, drop = FALSE)
 #' }
 get_chi <- function(data, anon_chi_var = "anon_chi", drop = TRUE) {
-  lookup <- tibble::tibble(
-    anon_chi = unique(data[[anon_chi_var]])
-  ) %>%
-    dplyr::mutate(
-      anon_chi = dplyr::if_else(is.na(.data$anon_chi), "", .data$anon_chi),
-      chi = unname(convert_anon_chi_to_chi(.data$anon_chi)),
-      chi = dplyr::if_else(.data$chi == "", NA_character_, .data$chi)
-    )
-  data <- data %>%
-    dplyr::left_join(
-      lookup,
-      by = stats::setNames("anon_chi", anon_chi_var)
-    ) %>%
-    dplyr::relocate("chi", .after = {{ anon_chi_var }})
-
-  if (drop) {
-    data <- data %>%
-      dplyr::select(-{{ anon_chi_var }})
-  }
-
-  return(data)
+  validate_identifier_columns(data, anon_chi_var, "chi")
+  values <- data[[anon_chi_var]]
+  unique_values <- unique(values)
+  data[["chi"]] <- convert_anon_chi_to_chi(unique_values)[
+    match(values, unique_values)
+  ]
+  finish_identifier_conversion(data, anon_chi_var, "chi", drop)
 }
 
-convert_anon_chi_to_chi <- Vectorize(function(anon_chi) {
-  chi <- openssl::base64_decode(anon_chi) %>%
-    substr(2, 2) %>%
-    paste0(collapse = "")
+convert_anon_chi_to_chi <- function(anon_chi) {
+  vapply(anon_chi, function(value) {
+    if (is.na(value) || !nzchar(value)) {
+      return(NA_character_)
+    }
+    tryCatch({
+      decoded <- openssl::base64_decode(value)
+      # Retain the existing encoding for SLF digit strings, including zeros.
+      if (!identical(openssl::base64_encode(decoded), value)) {
+        stop("Invalid encoding")
+      }
+      rawToChar(decoded)
+    }, error = function(e) {
+      cli::cli_abort("Invalid Base64 identifier supplied to get_chi().")
+    })
+  }, character(1), USE.NAMES = FALSE)
+}
 
-  return(chi)
-})
+validate_identifier_columns <- function(data, from, to) {
+  if (!is.character(from) || length(from) != 1L || is.na(from) ||
+      !from %in% names(data)) {
+    cli::cli_abort("The source identifier column does not exist.")
+  }
+  if (to %in% names(data)) {
+    cli::cli_abort("Destination column {.val {to}} already exists.")
+  }
+  if (!is.character(data[[from]])) {
+    cli::cli_abort("The source identifier column must be character.")
+  }
+}
+
+finish_identifier_conversion <- function(data, from, to, drop) {
+  data <- dplyr::relocate(data, tidyselect::all_of(to),
+                          .after = tidyselect::all_of(from))
+  if (drop) {
+    data <- dplyr::select(data, -tidyselect::all_of(from))
+  }
+  data
+}
