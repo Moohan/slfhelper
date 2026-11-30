@@ -9,7 +9,6 @@ read_slf(
   file_version = c("episode", "individual"),
   dev = FALSE,
   col_select = NULL,
-  columns = lifecycle::deprecated(),
   as_data_frame = TRUE,
   partnerships = NULL,
   recids = NULL
@@ -30,9 +29,6 @@ default (\code{FALSE}) will get the production file from the usual area.}
 "select" argument to \code{data.table::fread()}, or a
 \link[tidyselect:eval_select]{tidy selection specification}
 of columns, as used in \code{dplyr::select()}.}
-
-\item{columns}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} \code{columns} is no
-longer used, use \code{col_select} instead.}
 
 \item{as_data_frame}{Should the function return a \code{tibble} (default) or
 an Arrow \link[arrow]{Table}?}
