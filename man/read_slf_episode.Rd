@@ -10,8 +10,7 @@ read_slf_episode(
   partnerships = NULL,
   recids = NULL,
   as_data_frame = TRUE,
-  dev = FALSE,
-  columns = lifecycle::deprecated()
+  dev = FALSE
 )
 }
 \arguments{
@@ -36,8 +35,6 @@ an Arrow \link[arrow]{Table}?}
 the development area (\verb{/conf/sourcedev/Source_Linkage_File_Updates}). The
 default (\code{FALSE}) will get the production file from the usual area.}
 
-\item{columns}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} \code{columns} is no
-longer used, use \code{col_select} instead.}
 }
 \value{
 The requested SLF data as a \link[tibble:tibble-package]{tibble} or a lazy Arrow Dataset query.
