@@ -12,12 +12,17 @@
 #' default (`FALSE`) will get the production file from the usual area.
 #'
 #' @inheritParams arrow::read_parquet
+#' @details With `as_data_frame = FALSE`, the returned query is lazy. Use
+#'   `dplyr::collect()` to materialise it in R, or `dplyr::compute()` for an
+#'   Arrow Table. Unsupported Arrow expressions may need an earlier `collect()`.
+#'   Keep the underlying SLFs available and unchanged until the query completes.
+#'   Row order is not guaranteed; arrange explicitly if needed.
 #'
 #' @param columns `r lifecycle::badge("deprecated")` `columns` is no
 #'   longer used, use `col_select` instead.
 #'
 #' @return The requested SLF data as a [tibble][tibble::tibble-package] or an
-#' [Arrow Table][arrow::arrow-package].
+#' lazy [Arrow Dataset query][arrow::open_dataset].
 #' @importFrom rlang .data
 read_slf <- function(
   year,
@@ -61,7 +66,7 @@ read_slf <- function(
   if (as_data_frame) {
     dplyr::collect(query)
   } else {
-    dplyr::compute(query)
+    query
   }
 }
 
