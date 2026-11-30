@@ -88,3 +88,15 @@ test_that("Produces correct individual file paths for multiple years", {
 
   expect_equal(fs::path_ext(path), rep_len("parquet", length(path)))
 })
+
+test_that("configurable roots and repeated years work", {
+  withr::local_options(slfhelper.production_dir = "/tmp/slf-production",
+                       slfhelper.development_dir = "/tmp/slf-development")
+  expect_equal(gen_file_path(c("2425", "2024/25"), "episode"),
+               fs::path("/tmp/slf-production/source-episode-file-2425.parquet"))
+  expect_message(
+    path <- gen_file_path("2425", "individual", dev = TRUE),
+    "in-development"
+  )
+  expect_equal(path, fs::path("/tmp/slf-development/2425/source-individual-file-2425.parquet"))
+})
