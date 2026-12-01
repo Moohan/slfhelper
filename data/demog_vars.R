@@ -14,6 +14,7 @@ demog_vars <- c(
   "ca2018",
   "locality",
   "datazone2011",
+  "datazone2022",
   "hb2019",
   "hscp2019",
   "ca2019",
