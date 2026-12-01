@@ -32,7 +32,10 @@ ep_file_vars <- createslf::get_slf_episode_path(year) |>
 
 # Save the 'ep_file_vars' object to the package's data directory
 writeLines(
-  paste0("ep_file_vars <- ", paste(capture.output(dput(ep_file_vars)), collapse = "\n")),
+  paste0(
+    "ep_file_vars <- ",
+    paste(capture.output(dput(ep_file_vars)), collapse = "\n")
+  ),
   "data/ep_file_vars.R"
 )
 
@@ -45,7 +48,10 @@ indiv_file_vars <- createslf::get_slf_individual_path(year) |>
 
 # Save the 'indiv_file_vars' object to the package's data directory
 writeLines(
-  paste0("indiv_file_vars <- ", paste(capture.output(dput(indiv_file_vars)), collapse = "\n")),
+  paste0(
+    "indiv_file_vars <- ",
+    paste(capture.output(dput(indiv_file_vars)), collapse = "\n")
+  ),
   "data/indiv_file_vars.R"
 )
 
