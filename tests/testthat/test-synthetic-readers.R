@@ -87,3 +87,20 @@ test_that("individual reader filters without returning the filter column", {
   result <- read_slf_individual("2324", "age", partnerships = "S37000001")
   expect_identical(result, tibble::tibble(age = c(45L, 72L, 60L)))
 })
+
+test_that("individual reader combines multiple years", {
+  local_slf_files()
+  result <- read_slf_individual(
+    c("2324", "2425"),
+    c("year", "age"),
+    partnerships = "S37000001"
+  ) |>
+    dplyr::arrange(year, age)
+  expect_identical(
+    result,
+    tibble::tibble(
+      year = rep(c("2324", "2425"), each = 3L),
+      age = rep(c(45L, 60L, 72L), 2L)
+    )
+  )
+})
