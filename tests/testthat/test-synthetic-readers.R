@@ -101,3 +101,20 @@ test_that("FALSE returns a lazy dataset query", {
   )
   expect_true(inherits(dplyr::compute(query), "Table"))
 })
+
+test_that("individual reader combines multiple years", {
+  local_slf_files()
+  result <- read_slf_individual(
+    c("2324", "2425"),
+    c("year", "age"),
+    partnerships = "S37000001"
+  ) |>
+    dplyr::arrange(year, age)
+  expect_identical(
+    result,
+    tibble::tibble(
+      year = rep(c("2324", "2425"), each = 3L),
+      age = rep(c(45L, 60L, 72L), 2L)
+    )
+  )
+})
