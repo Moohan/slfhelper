@@ -161,17 +161,21 @@ jobs:
               core.notice('Skipping stale benchmark results.');
               return;
             }
-            const report = (file, status) => fs.existsSync(file)
-              ? fs.readFileSync(file, 'utf8')
-              : 'Benchmark job: ' + status;
+            const runUrl = context.serverUrl + '/' + process.env.GITHUB_REPOSITORY + '/actions/runs/' + context.runId;
+            const timingFile = 'reports/touchstone/info.txt';
+            const rssFile = 'reports/rss/slf-rss.md';
+            const timing = fs.existsSync(timingFile)
+              ? fs.readFileSync(timingFile, 'utf8').trim()
+              : 'Touchstone timing comparison: ' + process.env.TOUCHSTONE_RESULT + '.';
+            const memory = fs.existsSync(rssFile)
+              ? '<details>\n<summary>Peak memory and elapsed time (RSS)</summary>\n\n' +
+                fs.readFileSync(rssFile, 'utf8').trim() + '\n\n</details>'
+              : 'Peak memory benchmark: ' + process.env.RSS_RESULT + '.';
             const body = [
               marker,
-              '## SLF benchmarks',
-              'Base: `' + pr.base.sha.slice(0, 7) + '` · Head: `' + pr.head.sha.slice(0, 7) + '`',
-              report('reports/rss/slf-rss.md', process.env.RSS_RESULT),
-              '### Touchstone timing comparison',
-              report('reports/touchstone/info.txt', process.env.TOUCHSTONE_RESULT),
-              '[Workflow run](' + context.serverUrl + '/' + process.env.GITHUB_REPOSITORY + '/actions/runs/' + context.runId + ')'
+              timing,
+              memory,
+              '[Workflow run and artifacts](' + runUrl + ')'
             ].join('\n\n').slice(0, 60000);
             const comments = await github.paginate(github.rest.issues.listComments, {
               ...context.repo, issue_number: pr.number, per_page: 100
