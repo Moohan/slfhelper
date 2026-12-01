@@ -50,7 +50,8 @@ workloads <- touchstone::path_pinned_asset("touchstone", "workloads.R")
 source(fixtures)
 dir <- tempfile("slf-benchmark-")
 make_fixtures(dir, as.integer(Sys.getenv("SLF_BENCH_ROWS", "100000")))
-for (name in c("national", "local", "wide", "lazy", "individual")) {
+benchmark_names <- c("national", "local", "wide", "lazy", "individual")
+for (name in benchmark_names) {
   touchstone::benchmark_run(
     expr_before_benchmark = {
       source(!!fixtures)
@@ -61,4 +62,6 @@ for (name in c("national", "local", "wide", "lazy", "individual")) {
     n = 5
   )
 }
-touchstone::benchmark_analyze()
+# Touchstone v1 discovers records only one directory deep. Explicit names
+# also work when the stacked branch refs contain slashes.
+touchstone::benchmark_analyze(names = tibble::tibble(name = benchmark_names))
