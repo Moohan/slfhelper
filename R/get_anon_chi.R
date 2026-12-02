@@ -6,7 +6,9 @@
 #' @param drop Optional boolean indicating whether the existing `chi_var`
 #' should be dropped - default is TRUE.
 #' @param check Optional boolean, should the CHIs be checked using
-#' [phsmethods::chi_check()] - default is TRUE.
+#' [phsmethods::chi_check()] - default is TRUE. If unavailable, warn and
+#'   continue without validation.
+#' @details The resulting identifier is reversible Base64, not anonymisation.
 #'
 #'
 #' @return a [tibble][tibble::tibble-package]
@@ -14,8 +16,8 @@
 #'
 #' @examples
 #' \dontrun{
-#' chi_cohort %>% get_anon_chi()
-#' chi_cohort %>% get_anon_chi(chi_var = "upi_number")
+#' chi_cohort |> get_anon_chi()
+#' chi_cohort |> get_anon_chi(chi_var = "upi_number")
 #' }
 get_anon_chi <- function(
   chi_cohort,

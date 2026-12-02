@@ -7,7 +7,7 @@
 #' @param dev Whether to get the file from the development area
 #' (`/conf/sourcedev/Source_Linkage_File_Updates`).
 #' The default (`FALSE`) will get the production file from the usual area.
-#' @param ext `r lifecycle::badge("questioning")` The file extension to read.
+#' @param ext The file extension to read.
 #'
 #' @return a [fs_path][fs::fs-package] object.
 gen_file_path <- function(
