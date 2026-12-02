@@ -15,12 +15,17 @@ knitr::opts_chunk$set(
 )
 ```
 
-## Examples using SLFhelper 
+## Examples using slfhelper 
 
 ```{r setup}
 # Load required packages
 library(slfhelper)
 library(dplyr)
+library(arrow)
+library(readr)
+library(tidyr)
+library(stringr)
+library(lubridate)
 ```
 
 ### A&E attendances in East Lothian by age group. 
@@ -53,7 +58,9 @@ output_table_1 <- el_1819 |>
 ```
 
 
-### Outpatient attendances by specialty and gender. 
+### Outpatient attendances by specialty and gender.
+ 
+For a national extract, build the summary using a lazy query and collect the smaller result before joining a local lookup or reshaping it. 
 
 Create a table to compare the number of outpatient attendances (SMR00) broken down by specialty and gender in 2017/18 in Scotland.  
 
@@ -72,13 +79,15 @@ op_1718 <- read_slf_episode(
   # select columns
   col_select = c("recid", "gender", "spec"),
   # filter on recid for outpatients
-  recids = "00B"
+  recids = "00B",
+  as_data_frame = FALSE
 )
 
 # produce output
 output_table_2 <- op_1718 |>
   # get counts by specialty and gender
   count(spec, gender) |>
+  collect() |>
   # exclude those with no gender recorded
   filter(gender == 1 | gender == 2) |>
   # recode gender into M/F
