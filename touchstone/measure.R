@@ -1,10 +1,14 @@
 # Run in a fresh R process per workload, outside fixture generation.
 args <- commandArgs(trailingOnly = TRUE)
-stopifnot(length(args) == 2L)
 source("touchstone/fixtures.R")
 source("touchstone/workloads.R")
+if (identical(args, "list")) {
+  cat(benchmark_names, sep = "\n")
+  quit(save = "no")
+}
+stopifnot(length(args) == 2L)
 if (args[1] == "generate") {
-  make_fixtures(args[2], as.integer(Sys.getenv("SLF_BENCH_ROWS", "100000")))
+  make_fixtures(args[2], as.integer(Sys.getenv("SLF_BENCH_ROWS", "500000")))
 } else {
   if (args[2] != "production") {
     use_fixtures(args[2])

@@ -49,8 +49,8 @@ fixtures <- touchstone::path_pinned_asset("touchstone", "fixtures.R")
 workloads <- touchstone::path_pinned_asset("touchstone", "workloads.R")
 source(fixtures)
 dir <- tempfile("slf-benchmark-")
-make_fixtures(dir, as.integer(Sys.getenv("SLF_BENCH_ROWS", "100000")))
-benchmark_names <- c("national", "local", "wide", "lazy", "individual")
+make_fixtures(dir, as.integer(Sys.getenv("SLF_BENCH_ROWS", "500000")))
+source(workloads)
 for (name in benchmark_names) {
   touchstone::benchmark_run(
     expr_before_benchmark = {
