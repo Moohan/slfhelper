@@ -13,6 +13,7 @@ if (args[1] == "generate") {
   if (args[2] != "production") {
     use_fixtures(args[2])
   }
+  arrow::set_cpu_count(as.integer(Sys.getenv("SLF_BENCH_THREADS", "1")))
   elapsed <- system.time(result <- run_workload(args[1]))[["elapsed"]]
   cat(
     "workload:",

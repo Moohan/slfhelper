@@ -22,9 +22,10 @@ permissions:
 jobs:
   benchmark:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       SLF_BENCH_ROWS: ${{ inputs.rows || '500000' }}
+      SLF_BENCH_THREADS: '1'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,12 +51,16 @@ jobs:
           Rscript touchstone/measure.R generate "$RUNNER_TEMP/slf-fixtures"
           {
             echo '### Peak process RSS and elapsed time'
-            echo "Synthetic annual episode rows: $SLF_BENCH_ROWS. Local storage; not a network benchmark."
+            echo "Synthetic annual episode rows: $SLF_BENCH_ROWS; Arrow CPU threads: $SLF_BENCH_THREADS. Local storage; not a network benchmark."
             echo '```'
             for workload in $(Rscript touchstone/measure.R list); do
-              for version in base head; do
-                echo "$version / $workload"
-                R_LIBS="$RUNNER_TEMP/slf-$version-lib:${R_LIBS:-}" /usr/bin/time -f 'peak_rss_kib=%M elapsed_seconds=%e' Rscript touchstone/measure.R "$workload" "$RUNNER_TEMP/slf-fixtures" 2>&1
+              for repeat in 1 2 3; do
+                versions="base head"
+                if [ "$repeat" -eq 2 ]; then versions="head base"; fi
+                for version in $versions; do
+                  echo "$version / $workload"
+                  R_LIBS="$RUNNER_TEMP/slf-$version-lib:${R_LIBS:-}" /usr/bin/time -f 'peak_rss_kib=%M elapsed_seconds=%e' Rscript touchstone/measure.R "$workload" "$RUNNER_TEMP/slf-fixtures" 2>&1
+                done
               done
             done
             echo '```'
@@ -71,9 +76,10 @@ jobs:
   touchstone:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       SLF_BENCH_ROWS: '500000'
+      SLF_BENCH_THREADS: '1'
       GITHUB_HEAD_REF: ${{ github.event.pull_request.head.ref }}
       GITHUB_BASE_REF: ${{ github.event.pull_request.base.ref }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -175,21 +181,26 @@ jobs:
               if (label) [, version, workload] = label;
               const rss = line.match(/^peak_rss_kib=(\d+)/);
               if (rss && workload) {
-                (measurements[workload] ??= {})[version] = Number(rss[1]);
+                ((measurements[workload] ??= {})[version] ??= []).push(Number(rss[1]));
               }
             }
+            const median = xs => {
+              const sorted = [...xs].sort((a, b) => a - b);
+              return (sorted[Math.floor((sorted.length - 1) / 2)] + sorted[Math.ceil((sorted.length - 1) / 2)]) / 2;
+            };
             const lines = Object.entries(measurements).flatMap(([name, values]) => {
-              if (!(values.base > 0 && values.head > 0)) return [];
-              const change = 100 * (values.head / values.base - 1);
+              if (!(values.base?.length === 3 && values.head?.length === 3)) return [];
+              const base = median(values.base), head = median(values.head);
+              const change = 100 * (head / base - 1);
               const emoji = change < -5 ? ':rocket:' : change > 5 ? ':exclamation::snail:' : ':heavy_check_mark:';
               return ['* ' + emoji + ' ' + name + ': ' +
-                (values.base / 1024).toFixed(0) + ' MiB → ' +
-                (values.head / 1024).toFixed(0) + ' MiB [' +
+                (base / 1024).toFixed(0) + ' MiB → ' +
+                (head / 1024).toFixed(0) + ' MiB [' +
                 (change > 0 ? '+' : '') + change.toFixed(1) + '%]'];
             });
             const memory = lines.length
               ? ['### Peak memory (RSS)', ...lines,
-                'Within ±5% is treated as unchanged (single-run measurements, not confidence intervals).',
+                'Within ±5% is treated as unchanged (median of three fresh processes per version, not confidence intervals).',
                 '<details>\n<summary>Detailed measurements</summary>\n\n' + raw + '\n\n</details>'].join('\n\n')
               : 'Peak memory benchmark: ' + process.env.RSS_RESULT + ' (no complete measurements).';
             const body = [
