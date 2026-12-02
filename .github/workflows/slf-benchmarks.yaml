@@ -1,0 +1,220 @@
+name: SLF benchmarks
+
+on:
+  pull_request:
+    paths:
+      - 'R/**'
+      - 'DESCRIPTION'
+      - 'touchstone/**'
+      - 'tests/**'
+      - '.github/workflows/slf-benchmarks.yaml'
+  workflow_dispatch:
+    inputs:
+      rows:
+        description: Rows per synthetic annual file
+        default: '1000000'
+        type: choice
+        options: ['500000', '1000000', '2000000']
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SLF_BENCH_ROWS: ${{ inputs.rows || '500000' }}
+      SLF_BENCH_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.6.1'
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::remotes, any::rstudioapi, any::magrittr, any::lifecycle, any::testthat, any::withr
+      - name: Compare peak memory and elapsed time
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || 'origin/production' }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/slf-base-lib" "$RUNNER_TEMP/slf-head-lib"
+          git worktree add --detach "$RUNNER_TEMP/slf-base" "$BASE_SHA"
+          R CMD INSTALL --library="$RUNNER_TEMP/slf-base-lib" "$RUNNER_TEMP/slf-base"
+          R CMD INSTALL --library="$RUNNER_TEMP/slf-head-lib" .
+          Rscript touchstone/measure.R generate "$RUNNER_TEMP/slf-fixtures"
+          {
+            echo '### Peak process RSS and elapsed time'
+            echo "Synthetic annual episode rows: $SLF_BENCH_ROWS; Arrow CPU threads: $SLF_BENCH_THREADS. Local storage; not a network benchmark."
+            echo '```'
+            for workload in $(Rscript touchstone/measure.R list); do
+              for repeat in 1 2 3; do
+                versions="base head"
+                if [ "$repeat" -eq 2 ]; then versions="head base"; fi
+                for version in $versions; do
+                  echo "$version / $workload"
+                  R_LIBS="$RUNNER_TEMP/slf-$version-lib:${R_LIBS:-}" /usr/bin/time -f 'peak_rss_kib=%M elapsed_seconds=%e' Rscript touchstone/measure.R "$workload" "$RUNNER_TEMP/slf-fixtures" 2>&1
+                done
+              done
+            done
+            echo '```'
+          } | tee "$RUNNER_TEMP/slf-rss.md" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload peak memory report
+        uses: actions/upload-artifact@v4
+        with:
+          name: slf-rss
+          path: ${{ runner.temp }}/slf-rss.md
+          if-no-files-found: error
+
+  touchstone:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SLF_BENCH_ROWS: '500000'
+      SLF_BENCH_THREADS: '1'
+      GITHUB_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+      GITHUB_BASE_REF: ${{ github.event.pull_request.base.ref }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.6.1'
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: |
+            github::lorenzwalthert/touchstone@v1
+            any::ggplot2
+            any::glue
+            any::gert
+            any::rstudioapi
+            any::magrittr
+            any::lifecycle
+            any::withr
+      - name: Prepare exact PR branches
+        run: |
+          git switch -C "$GITHUB_HEAD_REF" "$HEAD_SHA"
+          git branch -f "$GITHUB_BASE_REF" "$BASE_SHA"
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+      - name: Run Touchstone
+        shell: Rscript {0}
+        run: |
+          if ("slfhelper" %in% rownames(installed.packages())) {
+            remove.packages("slfhelper")
+          }
+          touchstone::run_script("touchstone/script.R")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: touchstone-report
+          path: touchstone/pr-comment/info.txt
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: touchstone-plots
+          path: touchstone/plots/
+
+  comment:
+    needs: [benchmark, touchstone]
+    if: >-
+      always() &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (needs.benchmark.result == 'success' || needs.touchstone.result == 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pull-requests: write
+    steps:
+      - if: needs.benchmark.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: slf-rss
+          path: reports/rss
+      - if: needs.touchstone.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: touchstone-report
+          path: reports/touchstone
+      - name: Create or update benchmark comment
+        uses: actions/github-script@v7
+        env:
+          RSS_RESULT: ${{ needs.benchmark.result }}
+          TOUCHSTONE_RESULT: ${{ needs.touchstone.result }}
+        with:
+          script: |
+            const fs = require('node:fs');
+            const marker = '<!-- slf-benchmark-report -->';
+            const pr = context.payload.pull_request;
+            const {data: current} = await github.rest.pulls.get({
+              ...context.repo, pull_number: pr.number
+            });
+            if (current.head.sha !== pr.head.sha || current.base.sha !== pr.base.sha) {
+              core.notice('Skipping stale benchmark results.');
+              return;
+            }
+            const runUrl = context.serverUrl + '/' + process.env.GITHUB_REPOSITORY + '/actions/runs/' + context.runId;
+            const timingFile = 'reports/touchstone/info.txt';
+            const rssFile = 'reports/rss/slf-rss.md';
+            const timing = fs.existsSync(timingFile)
+              ? fs.readFileSync(timingFile, 'utf8').trim()
+              : 'Touchstone timing comparison: ' + process.env.TOUCHSTONE_RESULT + '.';
+            const raw = fs.existsSync(rssFile) ? fs.readFileSync(rssFile, 'utf8').trim() : '';
+            const measurements = {};
+            let version, workload;
+            for (const line of raw.split('\n')) {
+              const label = line.match(/^(base|head) \/ ([\w-]+)$/);
+              if (label) [, version, workload] = label;
+              const rss = line.match(/^peak_rss_kib=(\d+)/);
+              if (rss && workload) {
+                ((measurements[workload] ??= {})[version] ??= []).push(Number(rss[1]));
+              }
+            }
+            const median = xs => {
+              const sorted = [...xs].sort((a, b) => a - b);
+              return (sorted[Math.floor((sorted.length - 1) / 2)] + sorted[Math.ceil((sorted.length - 1) / 2)]) / 2;
+            };
+            const lines = Object.entries(measurements).flatMap(([name, values]) => {
+              if (!(values.base?.length === 3 && values.head?.length === 3)) return [];
+              const base = median(values.base), head = median(values.head);
+              const change = 100 * (head / base - 1);
+              const emoji = change < -5 ? ':rocket:' : change > 5 ? ':exclamation::snail:' : ':heavy_check_mark:';
+              return ['* ' + emoji + ' ' + name + ': ' +
+                (base / 1024).toFixed(0) + ' MiB → ' +
+                (head / 1024).toFixed(0) + ' MiB [' +
+                (change > 0 ? '+' : '') + change.toFixed(1) + '%]'];
+            });
+            const memory = lines.length
+              ? ['### Peak memory (RSS)', ...lines,
+                'Within ±5% is treated as unchanged (median of three fresh processes per version, not confidence intervals).',
+                '<details>\n<summary>Detailed measurements</summary>\n\n' + raw + '\n\n</details>'].join('\n\n')
+              : 'Peak memory benchmark: ' + process.env.RSS_RESULT + ' (no complete measurements).';
+            const body = [
+              marker,
+              timing,
+              memory,
+              '[Workflow run and artifacts](' + runUrl + ')'
+            ].join('\n\n').slice(0, 60000);
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              ...context.repo, issue_number: pr.number, per_page: 100
+            });
+            const existing = comments.find(c => c.user.login === 'github-actions[bot]' && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({...context.repo, comment_id: existing.id, body});
+            } else {
+              await github.rest.issues.createComment({...context.repo, issue_number: pr.number, body});
+            }
