@@ -6,8 +6,8 @@
 * Deduplicate financial years and support configurable SLF roots via `options(slfhelper.production_dir = ..., slfhelper.development_dir = ...)`. File permissions replace IDE and UNIX group checks.
 * Remove the deprecated `columns` argument and re-export of `%>%`. Use `col_select` and the native pipe `|>` instead.
 * Preserve row counts and missing values during CHI conversion, without printing invalid identifiers.
-* Update urban-rural classification variables in `demog_vars` to the 2022 classification.
-* Require R >= 4.5.0 and Arrow >= 24.0.0. Add synthetic tests and performance benchmarks.
+* Refresh the episode and individual variable inventories and the demographic and LTC packs. See the variable packs vignette for historical column availability.
+* Require R >= 4.1.0 and Arrow >= 24.0.0. Add synthetic tests and performance benchmarks.
 
 # slfhelper 0.11.1
 - Fixed a **fatal bug** introduced in v0.11.0:

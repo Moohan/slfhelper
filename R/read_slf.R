@@ -7,7 +7,7 @@
 #' @param partnerships Optional specify a partnership (hscp2018) or
 #' partnerships to select.
 #' @param recids Optional specify a recid or recids to select.
-#' @param dev `r lifecycle::badge("experimental")` Whether to get the file from
+#' @param dev Whether to get the file from
 #' the development area (`/conf/sourcedev/Source_Linkage_File_Updates`). The
 #' default (`FALSE`) will get the production file from the usual area.
 #'

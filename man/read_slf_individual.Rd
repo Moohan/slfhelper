@@ -25,7 +25,7 @@ partnerships to select.}
 
 \item{as_data_frame}{Return a tibble (default) or a lazy Arrow Dataset query.}
 
-\item{dev}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} Whether to get the file from
+\item{dev}{Whether to get the file from
 the development area (\verb{/conf/sourcedev/Source_Linkage_File_Updates}). The
 default (\code{FALSE}) will get the production file from the usual area.}
 }
