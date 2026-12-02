@@ -12,11 +12,12 @@ scan_slf <- function(
   )
   schemas <- purrr::map(datasets, ~ .x$schema)
   first_schema <- schemas[[1L]]
-  same_schema <- length(schemas) == 1L || all(purrr::map_lgl(
-    schemas[-1L],
-    ~ identical(.x$ToString(), first_schema$ToString()) &&
-      identical(.x$metadata, first_schema$metadata)
-  ))
+  same_schema <- length(schemas) == 1L ||
+    all(purrr::map_lgl(
+      schemas[-1L],
+      ~ identical(.x$ToString(), first_schema$ToString()) &&
+        identical(.x$metadata, first_schema$metadata)
+    ))
 
   prototype <- if (same_schema) {
     first_schema
@@ -77,7 +78,10 @@ scan_slf <- function(
     datasets[[1L]]
   } else {
     arrow::open_dataset(
-      paths, format = "parquet", schema = schema, partitioning = NULL
+      paths,
+      format = "parquet",
+      schema = schema,
+      partitioning = NULL
     )
   }
   if (!is.null(recids)) {
