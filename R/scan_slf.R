@@ -6,18 +6,25 @@ scan_slf <- function(
   recids = NULL
 ) {
   paths <- unique(paths)
-  schemas <- purrr::map(
+  datasets <- purrr::map(
     paths,
-    ~ arrow::open_dataset(
-      .x,
-      format = "parquet",
-      partitioning = NULL
-    )$schema
+    ~ arrow::open_dataset(.x, format = "parquet", partitioning = NULL)
   )
+  schemas <- purrr::map(datasets, ~ .x$schema)
+  first_schema <- schemas[[1L]]
+  same_schema <- length(schemas) == 1L || all(purrr::map_lgl(
+    schemas[-1L],
+    ~ identical(.x$ToString(), first_schema$ToString()) &&
+      identical(.x$metadata, first_schema$metadata)
+  ))
 
-  fields <- unlist(purrr::map(schemas, ~ .x$fields), recursive = FALSE)
-  field_names <- purrr::map_chr(fields, ~ .x$name)
-  prototype <- arrow::schema(fields[!duplicated(field_names)])
+  prototype <- if (same_schema) {
+    first_schema
+  } else {
+    fields <- unlist(purrr::map(schemas, ~ .x$fields), recursive = FALSE)
+    field_names <- purrr::map_chr(fields, ~ .x$name)
+    arrow::schema(fields[!duplicated(field_names)])
+  }
   all_columns <- names(prototype)
   selection <- rlang::enquo(col_select)
   selected <- if (rlang::quo_is_null(selection)) {
@@ -41,45 +48,38 @@ scan_slf <- function(
     absent <- setdiff(filter_columns, names(schemas[[i]]))
     if (length(absent)) {
       cli::cli_abort(
-        "Filter column{?s} {.val {absent}} missing from {.file {paths[i]}}."
+        "Filter column(s) {.val {absent}} missing from {.file {paths[i]}}."
       )
     }
   }
 
-  # Only reconcile requested and filter columns. Unrelated schema changes
-  # should not prevent reading a valid subset.
-  required <- union(selected, filter_columns)
-  target <- purrr::map(required, function(column) {
-    present <- purrr::map_lgl(schemas, ~ column %in% names(.x))
-    types <- purrr::map(schemas[present], ~ .x$GetFieldByName(column)$type)
-    if (!all(present)) {
-      cli::cli_warn(c(
-        "Column {.val {column}} is absent from some requested SLFs.",
-        "i" = "Returning typed missing values for {.file {basename(paths[!present])}}."
-      ))
-    }
-    arrow::field(column, reconcile_slf_type(types, column, paths[present]))
-  })
-  schema <- arrow::schema(target)
-  # Preserve source schema-level metadata for identical schemas.
-  first_schema <- schemas[[1L]]
-  if (
-    first_schema$HasMetadata &&
-      all(purrr::map_lgl(
-        schemas,
-        ~ identical(.x$ToString(), first_schema$ToString()) &&
-          identical(.x$metadata, first_schema$metadata)
-      ))
-  ) {
-    schema <- schema$WithMetadata(first_schema$metadata)
+  # Identical annual schemas need no per-column reconciliation. In particular,
+  # reuse the dataset for a single file instead of opening its footer twice.
+  schema <- if (same_schema) {
+    first_schema
+  } else {
+    required <- union(selected, filter_columns)
+    target <- purrr::map(required, function(column) {
+      present <- purrr::map_lgl(schemas, ~ column %in% names(.x))
+      types <- purrr::map(schemas[present], ~ .x$GetFieldByName(column)$type)
+      if (!all(present)) {
+        cli::cli_warn(c(
+          "Column {.val {column}} is absent from some requested SLFs.",
+          "i" = "Returning typed missing values for {.file {basename(paths[!present])}}."
+        ))
+      }
+      arrow::field(column, reconcile_slf_type(types, column, paths[present]))
+    })
+    arrow::schema(target)
   }
 
-  query <- arrow::open_dataset(
-    paths,
-    format = "parquet",
-    schema = schema,
-    partitioning = NULL
-  )
+  query <- if (length(datasets) == 1L) {
+    datasets[[1L]]
+  } else {
+    arrow::open_dataset(
+      paths, format = "parquet", schema = schema, partitioning = NULL
+    )
+  }
   if (!is.null(recids)) {
     query <- dplyr::filter(query, .data$recid %in% !!recids)
   }
