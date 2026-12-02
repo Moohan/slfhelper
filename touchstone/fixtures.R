@@ -2,9 +2,24 @@
 make_fixtures <- function(dir, n = 500000L) {
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)
   set.seed(42)
-  ltc_columns <- c("arth", "asthma", "atrialfib", "cancer", "cvd", "liver",
-                   "copd", "dementia", "diabetes", "epilepsy", "chd",
-                   "hefailure", "ms", "parkinsons", "refailure", "congen")
+  ltc_columns <- c(
+    "arth",
+    "asthma",
+    "atrialfib",
+    "cancer",
+    "cvd",
+    "liver",
+    "copd",
+    "dementia",
+    "diabetes",
+    "epilepsy",
+    "chd",
+    "hefailure",
+    "ms",
+    "parkinsons",
+    "refailure",
+    "congen"
+  )
   for (year in c("2223", "2324", "2425")) {
     data <- tibble::tibble(
       year = rep(year, n),
@@ -21,8 +36,12 @@ make_fixtures <- function(dir, n = 500000L) {
     )
     # Common LTC flags and a mix of types, rather than only small integers.
     for (name in ltc_columns) {
-      data[[name]] <- sample(c(NA_integer_, 0L, 1L), n, TRUE,
-                             prob = c(0.05, 0.85, 0.10))
+      data[[name]] <- sample(
+        c(NA_integer_, 0L, 1L),
+        n,
+        TRUE,
+        prob = c(0.05, 0.85, 0.10)
+      )
     }
     data$dob <- as.Date("1900-01-01") + sample.int(40000L, n, TRUE)
     data$cost_total_net <- round(rexp(n, 1 / 500), 2)
