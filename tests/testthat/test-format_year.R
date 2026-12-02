@@ -9,3 +9,9 @@ test_that("Year formats correctly", {
   # Need to add more and develop the function to deal with them
   # Deal with FY as a year e.g. 2017
 })
+
+test_that("full financial years are accepted and malformed input rejected", {
+  expect_equal(format_year("2024/2025"), "2425")
+  expect_equal(format_year("prefix2425"), NA_character_)
+  expect_error(check_year(character()), "at least one")
+})
