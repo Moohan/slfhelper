@@ -93,21 +93,6 @@ test_that("individual reader filters without returning the filter column", {
   )
 })
 
-test_that("FALSE returns a lazy dataset query", {
-  local_slf_files()
-  query <- read_slf_episode("2324", as_data_frame = FALSE)
-  expect_s3_class(query, "arrow_dplyr_query")
-  expect_identical(
-    query |>
-      dplyr::filter(recid == "01B") |>
-      dplyr::select(anon_chi) |>
-      dplyr::collect() |>
-      dplyr::arrange(anon_chi),
-    tibble::tibble(anon_chi = c("", "A", "B"))
-  )
-  expect_true(inherits(dplyr::compute(query), "Table"))
-})
-
 test_that("individual reader combines multiple years", {
   local_slf_files()
   result <- read_slf_individual(
@@ -123,4 +108,19 @@ test_that("individual reader combines multiple years", {
       age = rep(c(45L, 60L, 72L), 2L)
     )
   )
+})
+
+test_that("FALSE returns a lazy dataset query", {
+  local_slf_files()
+  query <- read_slf_episode("2324", as_data_frame = FALSE)
+  expect_s3_class(query, "arrow_dplyr_query")
+  expect_identical(
+    query |>
+      dplyr::filter(recid == "01B") |>
+      dplyr::select(anon_chi) |>
+      dplyr::collect() |>
+      dplyr::arrange(anon_chi),
+    tibble::tibble(anon_chi = c("", "A", "B"))
+  )
+  expect_true(inherits(dplyr::compute(query), "Table"))
 })
