@@ -15,7 +15,7 @@ test_that("tidyselect helpers work for column selection in the episode file", {
       year = "1920",
       recids = c("CH", "HC", "DD"),
       col_select = c(ep_file_vars[c(1:5, 100)], "hscp2018")
-    ) %>%
+    ) |>
       nrow(),
     100
   )

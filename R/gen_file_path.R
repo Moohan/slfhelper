@@ -7,13 +7,13 @@
 #' @param dev Whether to get the file from the development area
 #' (`/conf/sourcedev/Source_Linkage_File_Updates`).
 #' The default (`FALSE`) will get the production file from the usual area.
-#' @param ext `r lifecycle::badge("questioning")` The file extension to read.
+#' @param ext The file extension to read.
 #'
 #' @return a [fs_path][fs::fs-package] object.
 gen_file_path <- function(
   year,
   file_version,
-  call,
+  call = rlang::caller_env(),
   dev = FALSE,
   ext = "parquet"
 ) {
@@ -29,50 +29,25 @@ gen_file_path <- function(
       caution."
     )
   }
-  year <- format_year(year)
+  year <- unique(format_year(year))
 
-  if (!dev) {
+  if (dev) {
     file_dir <- fs::path(
-      "/",
-      "conf",
-      "hscdiip",
-      "01-Source-linkage-files"
-    )
-  } else if (dev) {
-    if (!check_has_access(group = "sourcedev")) {
-      cli::cli_abort(
-        c(
-          "x" = "You must have access to {.path /conf/sourcedev} to use the
-        in-development version of the files. If you think this is a mistake,
-        please contact the SLF team."
-        ),
-        call = call
-      )
-    }
-    dev_file_message <- c(
-      "i" = "You are using the in-development version of the SLFs."
-    )
-    if (check_has_access(group = "hscdiip_sl")) {
-      cli::cli_inform(
-        message = dev_file_message,
-        call = call,
-        .frequency = "once",
-        .frequency_id = "dev_files"
-      )
-    } else {
-      cli::cli_warn(
-        message = dev_file_message,
-        call = call,
-        .frequency = "once",
-        .frequency_id = "dev_files"
-      )
-    }
-    file_dir <- fs::path(
-      "/",
-      "conf",
-      "sourcedev",
-      "Source_Linkage_File_Updates",
+      getOption(
+        "slfhelper.development_dir",
+        "/conf/sourcedev/Source_Linkage_File_Updates"
+      ),
       year
+    )
+    cli::cli_inform(
+      "You are using the in-development version of the SLFs.",
+      .frequency = "once",
+      .frequency_id = "dev_files"
+    )
+  } else {
+    file_dir <- getOption(
+      "slfhelper.production_dir",
+      "/conf/hscdiip/01-Source-linkage-files"
     )
   }
 

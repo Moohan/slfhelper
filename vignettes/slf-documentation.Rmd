@@ -25,7 +25,7 @@ library(slfhelper)
 ### Filter functions:
 
 -   `year` returns financial year of interest. You can also select multiple years using `c("1718", "1819", "1920")`
--   `recid` returns recids of interest. Selecting this is beneficial for specific analysis.
+-   `recids` selects record types of interest. Selecting this is beneficial for specific analysis.
 -   `partnerships` returns partnerships of interest. Selecting certain partnerships will reduce the SLFs size.
 -   `col_select` returns columns of interest. This is the best way to reduce the SLFs size.
 
@@ -34,7 +34,7 @@ library(slfhelper)
 -   `ep_file_vars` returns a list of all variables in the episode files.
 -   `indiv_file_vars` returns a list of all variables in the individual files.
 -   `partnerships` returns a list of partnership names (HSCP_2018 codes)
--   `recid` returns a list of all recids available in the SLFs.
+-   `recids` is a lookup of record types available in the SLFs.
 -   `ep_file_bedday_vars` returns a list of all bedday related variables in the SLFs.
 -   `ep_file_cost_vars` returns a list of all cost related variables in the SLFs.
 
@@ -45,11 +45,11 @@ library(slfhelper)
 
 ### Memory usage in SLFs
 
-While working with the Source Linkage Files (SLFs), it is recommended to use the features of the SLFhelper package to maximase the memory usage in posit, see [PHS Data Science Knowledge Base](https://public-health-scotland.github.io/knowledge-base/docs/Posit%20Infrastructure?doc=Memory%20Usage%20in%20SMR01.md) for further guidance on memory usage in posit workbench.
+While working with the Source Linkage Files (SLFs), it is recommended to use the features of the SLFhelper package to reduce memory usage in Posit, see [PHS Data Science Knowledge Base](https://public-health-scotland.github.io/knowledge-base/docs/Posit%20Infrastructure?doc=Memory%20Usage%20in%20SMR01.md) for further guidance on memory usage in posit workbench.
 
-Reading a full SLF file can be time consuming and take up resources on posit workbench. In the episode file there are `r length(slfhelper::ep_file_vars)` variables and around 12 million rows compared to the individual file where there are `r length(slfhelper::indiv_file_vars)` variables and around 6 million rows in each file. This can be reduced by using available selections in SLFhelper to help reduce the size of the SLFs for analysis and to free up resources in posit workbench.
+Reading a full SLF file can be time consuming and take up resources on posit workbench. In the episode file there are `r length(ep_file_vars)` variables and around 12 million rows compared to the individual file where there are `r length(indiv_file_vars)` variables and around 6 million rows in each file. This can be reduced by using available selections in SLFhelper to help reduce the size of the SLFs for analysis and to free up resources in posit workbench.
 
-The tables below show the memory usage of each full size SLF.
+The tables below are historical measurements from the previous reader, not peak process memory measurements of the rewritten reader. They illustrate why selecting columns and using lazy queries is important; actual memory use depends on the year, types, filters and analysis.
 
 #### Episode File
 
@@ -75,7 +75,7 @@ The tables below show the memory usage of each full size SLF.
 | 2223 |        7.1         |
 | 2324 |        5.1         |
 
-If one can use selection features in SLFhelper, the session memory requirement can be reduced. There are `r length(slfhelper::ep_file_vars)` columns for a year episode file of size around 20 GiB. Hence, on average, a column with all rows takes around 0.1 GiB, which can give a rough estimate on the session memory one needs. Taking Year 1920 as a demonstration, the following tables present various sizes of extracts from the SLF files, from 5 columns to all columns, along with the amount of memory required to work with the data one reads in. Keep in mind that tables below are just recommendations, and that memory usage depends on how one handles data and optimises data pipeline.
+Use `col_select`, `partnerships` and `recids` to reduce the size of your extract. For large summaries use `as_data_frame = FALSE` and `collect()` after filtering and summarising; see [Working with large SLFs without loading everything into memory](using-arrow-table.html). There are `r length(ep_file_vars)` columns for a year episode file of size around 20 GiB. Hence, on average, a column with all rows takes around 0.1 GiB, which can give a rough estimate on the session memory one needs. Taking Year 1920 as a demonstration, the following tables present various sizes of extracts from the SLF files, from 5 columns to all columns, along with the amount of memory required to work with the data one reads in. Keep in mind that tables below are just recommendations, and that memory usage depends on how one handles data and optimises data pipeline.
 
 
 #### Episode File

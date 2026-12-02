@@ -9,4 +9,6 @@
 ^docs$
 ^pkgdown$
 ^data-raw$
+^touchstone$
 
+^air\.toml$

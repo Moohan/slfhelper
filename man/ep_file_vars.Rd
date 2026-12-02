@@ -12,6 +12,6 @@ ep_file_vars
 }
 \description{
 The names of the variables in the episode files,
-in the correct order.
+in standard producer order; some columns may be absent in historical files.
 }
 \keyword{data}
