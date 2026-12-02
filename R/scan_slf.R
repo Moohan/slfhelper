@@ -93,8 +93,11 @@ scan_slf <- function(
     query <- dplyr::filter(query, .data$hscp2018 %in% !!partnerships)
   }
   query <- dplyr::select(query, tidyselect::all_of(selected))
-  if ("age" %in% selected &&
-      !schema$GetFieldByName("age")$type$Equals(arrow::int32())) {
+  if (
+    "age" %in%
+      selected &&
+      !schema$GetFieldByName("age")$type$Equals(arrow::int32())
+  ) {
     query <- dplyr::mutate(query, age = as.integer(.data$age))
   }
   query

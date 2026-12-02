@@ -53,10 +53,16 @@ read_slf <- function(
 
   # An unfiltered single-year tibble does not benefit from a dataset scan.
   # Use the direct Parquet reader, retaining column projection and age type.
-  if (as_data_frame && length(file_path) == 1L &&
-      is.null(recids) && is.null(partnerships)) {
+  if (
+    as_data_frame &&
+      length(file_path) == 1L &&
+      is.null(recids) &&
+      is.null(partnerships)
+  ) {
     result <- arrow::read_parquet(
-      file_path, col_select = {{ col_select }}, as_data_frame = TRUE
+      file_path,
+      col_select = {{ col_select }},
+      as_data_frame = TRUE
     )
     if ("age" %in% names(result)) {
       result$age <- as.integer(result$age)
