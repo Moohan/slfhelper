@@ -46,11 +46,11 @@ test_that("Match CHI to individual file", {
   indiv_1718_small <- read_slf_individual(
     "1718",
     col_select = c("anon_chi")
-  ) %>%
+  ) |>
     dplyr::slice_sample(n = 100)
 
   # Match on the chi
-  indiv_1718_with_chi <- indiv_1718_small %>% get_chi()
+  indiv_1718_with_chi <- indiv_1718_small |> get_chi()
 
   # Catch anything weird
   expect_type(indiv_1718_with_chi, "list")
@@ -68,11 +68,11 @@ test_that("Match CHI to episode file", {
   set.seed(50)
 
   # Read 100 records from ep file
-  ep_1718_small <- read_slf_episode("1718", col_select = c("anon_chi")) %>%
+  ep_1718_small <- read_slf_episode("1718", col_select = c("anon_chi")) |>
     dplyr::slice_sample(n = 100)
 
   # Match on the chi
-  ep_1718_with_chi <- ep_1718_small %>% get_chi()
+  ep_1718_with_chi <- ep_1718_small |> get_chi()
 
   # Catch anything wierd
   expect_type(ep_1718_with_chi, "list")

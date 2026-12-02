@@ -26,7 +26,7 @@ messages more useful.}
 (\verb{/conf/sourcedev/Source_Linkage_File_Updates}).
 The default (\code{FALSE}) will get the production file from the usual area.}
 
-\item{ext}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#questioning}{\figure{lifecycle-questioning.svg}{options: alt='[Questioning]'}}}{\strong{[Questioning]}} The file extension to read.}
+\item{ext}{The file extension to read.}
 }
 \value{
 a \link[fs:fs-package]{fs_path} object.

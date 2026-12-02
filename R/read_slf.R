@@ -7,19 +7,18 @@
 #' @param partnerships Optional specify a partnership (hscp2018) or
 #' partnerships to select.
 #' @param recids Optional specify a recid or recids to select.
-#' @param dev `r lifecycle::badge("experimental")` Whether to get the file from
+#' @param dev Whether to get the file from
 #' the development area (`/conf/sourcedev/Source_Linkage_File_Updates`). The
 #' default (`FALSE`) will get the production file from the usual area.
 #'
-#' @inheritParams arrow::read_parquet
+#' @param col_select A character vector or tidyselect specification of
+#'   columns to return. The default selects all columns.
+#' @param as_data_frame Return a tibble (default) or a lazy Arrow Dataset query.
 #' @details With `as_data_frame = FALSE`, the returned query is lazy. Use
 #'   `dplyr::collect()` to materialise it in R, or `dplyr::compute()` for an
 #'   Arrow Table. Unsupported Arrow expressions may need an earlier `collect()`.
 #'   Keep the underlying SLFs available and unchanged until the query completes.
 #'   Row order is not guaranteed; arrange explicitly if needed.
-#'
-#' @param columns `r lifecycle::badge("deprecated")` `columns` is no
-#'   longer used, use `col_select` instead.
 #'
 #' @return The requested SLF data as a [tibble][tibble::tibble-package] or an
 #' lazy [Arrow Dataset query][arrow::open_dataset].
@@ -29,7 +28,6 @@ read_slf <- function(
   file_version = c("episode", "individual"),
   dev = FALSE,
   col_select = NULL,
-  columns = lifecycle::deprecated(),
   as_data_frame = TRUE,
   partnerships = NULL,
   recids = NULL
@@ -111,19 +109,8 @@ read_slf_episode <- function(
   partnerships = NULL,
   recids = NULL,
   as_data_frame = TRUE,
-  dev = FALSE,
-  columns = lifecycle::deprecated()
+  dev = FALSE
 ) {
-  if (lifecycle::is_present(columns)) {
-    lifecycle::deprecate_soft(
-      "0.10.0",
-      "read_slf_episode(columns)",
-      "read_slf_episode(col_select)"
-    )
-    col_select <- columns
-  }
-  # TODO add option to drop blank CHIs?
-
   data <- read_slf(
     year = year,
     col_select = {{ col_select }},
@@ -158,17 +145,8 @@ read_slf_individual <- function(
   col_select = NULL,
   partnerships = NULL,
   as_data_frame = TRUE,
-  dev = FALSE,
-  columns = lifecycle::deprecated()
+  dev = FALSE
 ) {
-  if (lifecycle::is_present(columns)) {
-    lifecycle::deprecate_soft(
-      "0.10.0",
-      "read_slf_individual(columns)",
-      "read_slf_individual(col_select)"
-    )
-    col_select <- columns
-  }
   return(
     read_slf(
       year = year,

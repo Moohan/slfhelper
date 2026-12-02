@@ -6,6 +6,7 @@
 #' @param drop Optional boolean indicating whether the existing `anon_chi_var`
 #' should be dropped - default is TRUE
 #'
+#' @details Base64 identifiers are reversible and must be handled as sensitive data.
 #' @return a [tibble][tibble::tibble-package]
 #' @export
 #'
