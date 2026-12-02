@@ -12,9 +12,9 @@ on:
     inputs:
       rows:
         description: Rows per synthetic annual file
-        default: '500000'
+        default: '1000000'
         type: choice
-        options: ['100000', '500000', '1000000']
+        options: ['500000', '1000000', '2000000']
 
 permissions:
   contents: read
@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      SLF_BENCH_ROWS: ${{ inputs.rows || '100000' }}
+      SLF_BENCH_ROWS: ${{ inputs.rows || '500000' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,7 +42,7 @@ jobs:
       - name: Compare peak memory and elapsed time
         shell: bash
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || 'origin/production' }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/slf-base-lib" "$RUNNER_TEMP/slf-head-lib"
@@ -52,9 +52,9 @@ jobs:
           Rscript touchstone/measure.R generate "$RUNNER_TEMP/slf-fixtures"
           {
             echo '### Peak process RSS and elapsed time'
-            echo 'Local synthetic files; not a network storage benchmark.'
+            echo "Synthetic annual episode rows: $SLF_BENCH_ROWS. Local storage; not a network benchmark."
             echo '```'
-            for workload in national local wide lazy individual; do
+            for workload in $(Rscript touchstone/measure.R list); do
               for version in base head; do
                 echo "$version / $workload"
                 R_LIBS="$RUNNER_TEMP/slf-$version-lib:${R_LIBS:-}" /usr/bin/time -f 'peak_rss_kib=%M elapsed_seconds=%e' Rscript touchstone/measure.R "$workload" "$RUNNER_TEMP/slf-fixtures" 2>&1
@@ -75,7 +75,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      SLF_BENCH_ROWS: '100000'
+      SLF_BENCH_ROWS: '500000'
       GITHUB_HEAD_REF: ${{ github.event.pull_request.head.ref }}
       GITHUB_BASE_REF: ${{ github.event.pull_request.base.ref }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -169,10 +169,31 @@ jobs:
             const timing = fs.existsSync(timingFile)
               ? fs.readFileSync(timingFile, 'utf8').trim()
               : 'Touchstone timing comparison: ' + process.env.TOUCHSTONE_RESULT + '.';
-            const memory = fs.existsSync(rssFile)
-              ? '<details>\n<summary>Peak memory and elapsed time (RSS)</summary>\n\n' +
-                fs.readFileSync(rssFile, 'utf8').trim() + '\n\n</details>'
-              : 'Peak memory benchmark: ' + process.env.RSS_RESULT + '.';
+            const raw = fs.existsSync(rssFile) ? fs.readFileSync(rssFile, 'utf8').trim() : '';
+            const measurements = {};
+            let version, workload;
+            for (const line of raw.split('\n')) {
+              const label = line.match(/^(base|head) \/ ([\w-]+)$/);
+              if (label) [, version, workload] = label;
+              const rss = line.match(/^peak_rss_kib=(\d+)/);
+              if (rss && workload) {
+                (measurements[workload] ??= {})[version] = Number(rss[1]);
+              }
+            }
+            const lines = Object.entries(measurements).flatMap(([name, values]) => {
+              if (!(values.base > 0 && values.head > 0)) return [];
+              const change = 100 * (values.head / values.base - 1);
+              const emoji = change < -5 ? ':rocket:' : change > 5 ? ':exclamation::snail:' : ':heavy_check_mark:';
+              return ['* ' + emoji + ' ' + name + ': ' +
+                (values.base / 1024).toFixed(0) + ' MiB → ' +
+                (values.head / 1024).toFixed(0) + ' MiB [' +
+                (change > 0 ? '+' : '') + change.toFixed(1) + '%]'];
+            });
+            const memory = lines.length
+              ? ['### Peak memory (RSS)', ...lines,
+                'Within ±5% is treated as unchanged (single-run measurements, not confidence intervals).',
+                '<details>\n<summary>Detailed measurements</summary>\n\n' + raw + '\n\n</details>'].join('\n\n')
+              : 'Peak memory benchmark: ' + process.env.RSS_RESULT + ' (no complete measurements).';
             const body = [
               marker,
               timing,
