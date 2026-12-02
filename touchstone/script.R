@@ -57,9 +57,10 @@ for (name in benchmark_names) {
       source(!!fixtures)
       source(!!workloads)
       use_fixtures(!!dir)
+      arrow::set_cpu_count(as.integer(Sys.getenv("SLF_BENCH_THREADS", "1")))
     },
     !!name := run_workload(!!name),
-    n = 5
+    n = 15
   )
 }
 # Touchstone v1 discovers records only one directory deep. Explicit names
