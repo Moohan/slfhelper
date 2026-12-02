@@ -19,6 +19,12 @@ test_that("Matching with a different name works", {
 test_that("Missing or blank CHIs match correctly", {
   data <- tibble::tibble(chi = c("", NA_character_))
 
-  expect_snapshot(get_anon_chi(data))
-  expect_snapshot(get_anon_chi(data, drop = FALSE))
+  expect_identical(
+    get_anon_chi(data, check = FALSE),
+    tibble::tibble(anon_chi = rep(NA_character_, 2))
+  )
+  expect_identical(
+    get_anon_chi(data, drop = FALSE, check = FALSE),
+    dplyr::mutate(data, anon_chi = NA_character_)
+  )
 })
