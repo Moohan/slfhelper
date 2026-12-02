@@ -38,10 +38,17 @@ longer used, use \code{col_select} instead.}
 }
 \value{
 The requested SLF data as a \link[tibble:tibble-package]{tibble} or an
-\link[arrow:arrow-package]{Arrow Table}.
+lazy \link[arrow:open_dataset]{Arrow Dataset query}.
 }
 \description{
 Read a Source Linkage individual file
+}
+\details{
+With \code{as_data_frame = FALSE}, the returned query is lazy. Use
+\code{dplyr::collect()} to materialise it in R, or \code{dplyr::compute()} for an
+Arrow Table. Unsupported Arrow expressions may need an earlier \code{collect()}.
+Keep the underlying SLFs available and unchanged until the query completes.
+Row order is not guaranteed; arrange explicitly if needed.
 }
 \examples{
 \dontrun{

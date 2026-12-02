@@ -1,80 +1,97 @@
 ---
-title: "Using parquet files with the arrow package"
+title: "Working with large SLFs without loading everything into memory"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Using parquet files with the arrow package}
+  %\VignetteIndexEntry{Working with large SLFs without loading everything into memory}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r, include = FALSE}
-knitr::opts_chunk$set(
-  collapse = TRUE,
-  comment = "#>"
-)
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-## Using Parquet files with the arrow package
+## Why use a lazy query?
 
-The SLFs are available in parquet format. The {arrow} package gives some extra features which can speed up and reduce memory usage even further. You can read only specific columns `read_parquet(file, col_select = c(var1, var2))`.
+A full Source Linkage File can contain millions of rows and hundreds of
+variables. Even if you only need a small summary, loading every relevant
+record into R first can use a lot of memory. This is particularly important
+if you are using a small Posit Workbench session.
 
-Using arrow's 'Arrow Table' feature, you can speed up analysis efficiently. To do this, specify `as_data_frame = FALSE` when using SLFhelper and `dplyr::collect()` to read the data.
+By default, the SLF reader returns a tibble, ready to use in R. Setting
+`as_data_frame = FALSE` instead returns a lazy Arrow query: a description of
+the data you want and the operations you want to perform. It does not load
+all the records immediately. You can continue to use familiar dplyr functions,
+then use `collect()` to bring the result into R.
 
-#### For example:
-
-Imagine a scenario of analysing planned and unplanned beddays in Scotland, there are two ways to read the episode files and do analysis by setting `as_data_frame` to be `TRUE` or `FALSE` as follows.
-
-```{r arrow, eval=FALSE, message=FALSE}
+```{r packages, eval=FALSE}
 library(slfhelper)
-
-## FAST METHOD
-# Filter for year of interest
-slf_extract1 <- read_slf_episode(c("1819", "1920"),
-  # Select recids of interest
-  recids = c("01B", "GLS", "04B"),
-  # Select columns
-  col_select = c(
-    "year", "anon_chi", "recid",
-    "yearstay", "age", "cij_pattype"
-  ),
-  # return an arrow table
-  as_data_frame = FALSE
-) %>%
-  # Filter for non-elective and elective episodes
-  dplyr::filter(cij_pattype == "Non-Elective" | cij_pattype == "Elective") %>%
-  # Group by year and cij_pattype for analysis
-  dplyr::group_by(year, cij_pattype) %>%
-  # summarise bedday totals
-  dplyr::summarise(beddays = sum(yearstay)) %>%
-  # collect the arrow table
-  dplyr::collect()
-
-## SLOW and DEFAULT Method
-# Filter for year of interest
-slf_extract2 <- read_slf_episode(c("1819", "1920"),
-  # Select recids of interest
-  recids = c("01B", "GLS", "04B"),
-  # Select columns
-  col_select = c(
-    "year", "anon_chi", "recid",
-    "yearstay", "age", "cij_pattype"
-  ),
-  # return an arrow table
-  as_data_frame = TRUE # which is default
-) %>%
-  # Filter for non-elective and elective episodes
-  dplyr::filter(cij_pattype == "Non-Elective" | cij_pattype == "Elective") %>%
-  # Group by year and cij_pattype for analysis
-  dplyr::group_by(year, cij_pattype) %>%
-  # summarise bedday totals
-  dplyr::summarise(beddays = sum(yearstay))
+library(dplyr)
+library(arrow)
 ```
 
-By specifying `as_data_frame = FALSE` when using reading SLF functions, one enjoys great advantages of `parquet` files. One of the advantages is fast query processing by reading only the necessary columns rather than entire rows. The table below demonstrates the huge impact of those advantages.
+## Example: beddays by partnership and financial year
 
-|                         | Time consumption (seconds) | Memory usage (MiB) |
-|-------------------------|:--------------------------:|:------------------:|
-| `as_data_frame = TRUE`  |            4.46            |        553         |
-| `as_data_frame = FALSE` |            1.82            |        0.43        |
+Suppose you want the total acute beddays for each partnership over three
+years. You do not need all of the individual episodes in your R session.
 
-: Comparison of different ways of reading SLF files
+```{r beddays, eval=FALSE}
+beddays <- read_slf_episode(
+  year = c("2223", "2324", "2425"),
+  col_select = c("year", "hscp2018", "yearstay"),
+  recids = "01B",
+  as_data_frame = FALSE
+) |>
+  group_by(year, hscp2018) |>
+  summarise(beddays = sum(yearstay, na.rm = TRUE), .groups = "drop") |>
+  collect()
+```
+
+Only the small summary is collected into R. Arrow can avoid reading unused
+columns and skip parts of the Parquet files when their statistics allow.
+The improvement depends on the file layout, query and network.
+
+## Example: selecting a cohort before collecting
+
+You can also use a lazy query to prepare a smaller dataset for more complex
+analysis. The following selects patients recorded as having diabetes, then
+collects just the columns required for further work.
+
+```{r cohort, eval=FALSE}
+cohort <- read_slf_individual(
+  "2425",
+  partnerships = "S37000001",
+  as_data_frame = FALSE
+) |>
+  filter(diabetes == 1) |>
+  select(anon_chi, age, diabetes, ae_attendances) |>
+  collect()
+```
+
+## When to collect
+
+Keep straightforward filters, column selection, counts and summaries before
+`collect()`. Some R functions are not supported by Arrow; if an operation
+fails with an unsupported-expression error, collect the smallest possible
+extract and perform that operation in R. For example, create custom age
+bands with `cut()` after collecting. Use `compute()` instead if you
+specifically need a materialised Arrow Table.
+
+Results do not have a guaranteed row order. Use `arrange()` where order matters,
+particularly before taking the first or last record for a person. Do not rely
+on the order of years in the source files.
+
+A lazy query is not a saved copy of the data. The original SLFs must remain
+accessible and unchanged until you collect the results. Collecting the same
+query twice can read the files twice.
+
+## Choosing the right approach
+
+For small extracts, the default tibble is convenient. For large extracts,
+particularly several financial years or all Scotland, try a lazy query and
+collect after filtering and aggregation. A full extract can still exceed
+your session's memory if you collect all rows and columns. Start by selecting
+only the variables and partnerships you need.
+
+See [Using variable packs](variable-packs.html) for help choosing columns
+and [Worked examples](slfhelper-applications.html) for more analyses.
