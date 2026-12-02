@@ -58,3 +58,18 @@ test_that("incompatible selected columns error but unrelated ones do not", {
     c("2324", "2425")
   )
 })
+
+
+test_that("unfiltered single-year reads preserve projection and age type", {
+  dir <- withr::local_tempdir()
+  withr::local_options(slfhelper.production_dir = dir)
+  arrow::write_parquet(
+    tibble::tibble(year = "2425", age = c(45, 60), count = c(1L, 2L)),
+    file.path(dir, "source-episode-file-2425.parquet")
+  )
+  expect_identical(
+    read_slf_episode("2425", c("age", "count")),
+    tibble::tibble(age = c(45L, 60L), count = c(1L, 2L))
+  )
+  expect_error(read_slf_episode("2425", "not_a_column"))
+})

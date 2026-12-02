@@ -76,6 +76,8 @@ scan_slf <- function(
 
   query <- if (length(datasets) == 1L) {
     datasets[[1L]]
+  } else if (same_schema) {
+    arrow::open_dataset(datasets, schema = schema)
   } else {
     arrow::open_dataset(
       paths,
@@ -91,7 +93,8 @@ scan_slf <- function(
     query <- dplyr::filter(query, .data$hscp2018 %in% !!partnerships)
   }
   query <- dplyr::select(query, tidyselect::all_of(selected))
-  if ("age" %in% selected) {
+  if ("age" %in% selected &&
+      !schema$GetFieldByName("age")$type$Equals(arrow::int32())) {
     query <- dplyr::mutate(query, age = as.integer(.data$age))
   }
   query

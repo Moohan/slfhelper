@@ -20,9 +20,9 @@ URL: https://public-health-scotland.github.io/slfhelper/,
     https://github.com/Public-Health-Scotland/slfhelper
 BugReports: https://github.com/Public-Health-Scotland/slfhelper/issues
 Depends: 
-    R (>= 4.1.0)
+    R (>= 4.4.3)
 Imports: 
-    arrow (>= 24.0.0),
+    arrow (>= 19.0.1.1),
     cli (>= 3.6.1),
     dplyr (>= 1.1.4),
     fs (>= 1.6.2),

@@ -7,7 +7,7 @@
 * Remove the deprecated `columns` argument and re-export of `%>%`. Use `col_select` and the native pipe `|>` instead.
 * Preserve row counts and missing values during CHI conversion, without printing invalid identifiers.
 * Refresh the episode and individual variable inventories and the demographic and LTC packs. See the variable packs vignette for historical column availability.
-* Require R >= 4.1.0 and Arrow >= 24.0.0. Add synthetic tests and performance benchmarks.
+* Require R >= 4.4.3 and Arrow >= 19.0.1.1. Add synthetic tests and performance benchmarks.
 
 # slfhelper 0.11.1
 - Fixed a **fatal bug** introduced in v0.11.0:
