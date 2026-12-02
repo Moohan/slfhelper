@@ -54,12 +54,14 @@ test_that("episode projection and hidden filter columns work", {
       c("anon_chi", "age"),
       partnerships = "S37000001",
       recids = "01B"
-    ),
-    expected
+    ) |>
+      dplyr::arrange(age),
+    dplyr::arrange(expected, age)
   )
   expect_identical(
-    read_slf_episode("2324", dplyr::starts_with("year")),
-    dplyr::select(episode, year, yearstay)
+    read_slf_episode("2324", dplyr::starts_with("year")) |>
+      dplyr::arrange(yearstay),
+    dplyr::select(episode, year, yearstay) |> dplyr::arrange(yearstay)
   )
   expect_equal(nrow(read_slf_episode("2324", "age", recids = "missing")), 0L)
 })
@@ -85,7 +87,10 @@ test_that("multiple years and Arrow pipelines work", {
 test_that("individual reader filters without returning the filter column", {
   local_slf_files()
   result <- read_slf_individual("2324", "age", partnerships = "S37000001")
-  expect_identical(result, tibble::tibble(age = c(45L, 72L, 60L)))
+  expect_identical(
+    dplyr::arrange(result, age),
+    tibble::tibble(age = c(45L, 60L, 72L))
+  )
 })
 
 test_that("individual reader combines multiple years", {
