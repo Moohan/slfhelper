@@ -31,15 +31,14 @@ ep_file_vars <- createslf::get_slf_episode_path(year) %>%
   names()
 
 # Save the 'ep_file_vars' object to the package's data directory
-usethis::use_data(
-  ep_file_vars,
-  overwrite = TRUE,
-  compress = "xz",
-  version = 3
+writeLines(
+  paste0(
+    "ep_file_vars <- ",
+    paste(capture.output(dput(ep_file_vars)), collapse = "\n")
+  ),
+  "data/ep_file_vars.R"
 )
 
-# Alternative method to save the data
-# save(ep_file_vars, file = "data/ep_file_vars.rda")
 
 ## Stage 3 - Update Individual File Variables
 #-----------------------------------------------------------------------------
@@ -48,15 +47,14 @@ indiv_file_vars <- createslf::get_slf_individual_path(year) %>%
   names()
 
 # Save the 'indiv_file_vars' object to the package's data directory
-usethis::use_data(
-  indiv_file_vars,
-  overwrite = TRUE,
-  compress = "xz",
-  version = 3
+writeLines(
+  paste0(
+    "indiv_file_vars <- ",
+    paste(capture.output(dput(indiv_file_vars)), collapse = "\n")
+  ),
+  "data/indiv_file_vars.R"
 )
 
-# Alternative method to save the data
-# save(indiv_file_vars, file = "data/indiv_file_vars.rda")
 
 ## Stage 4 - Run package tests and checks
 #-----------------------------------------------------------------------------
