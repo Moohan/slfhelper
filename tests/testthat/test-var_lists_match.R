@@ -7,12 +7,12 @@ skip_on_ci()
 #   if (file_version == "episode") {
 #     set.seed(50)
 #
-#     variable_names <- names(read_slf_episode(year) %>%
+#     variable_names <- names(read_slf_episode(year) |>
 #       dplyr::slice_sample(n = 1))
 #   } else if (file_version == "individual") {
 #     set.seed(50)
 #
-#     variable_names <- names(read_slf_individual(year) %>%
+#     variable_names <- names(read_slf_individual(year) |>
 #       dplyr::slice_sample(n = 1))
 #   }
 # }

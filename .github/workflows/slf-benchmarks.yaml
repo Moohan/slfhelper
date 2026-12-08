@@ -49,6 +49,8 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           extra-packages: any::remotes, any::rstudioapi, any::magrittr, any::lifecycle, any::testthat, any::withr
+      - name: Run package regression tests
+        run: Rscript -e 'testthat::test_local(stop_on_failure = TRUE)'
       - name: Compare peak memory and elapsed time
         shell: bash
         env:
