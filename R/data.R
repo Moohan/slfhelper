@@ -1,7 +1,7 @@
 #' Episode file variables
 #'
 #' The names of the variables in the episode files,
-#' in the correct order.
+#' in standard producer order; some columns may be absent in historical files.
 #'
 #' @name ep_file_vars
 #' @docType data
@@ -11,7 +11,7 @@
 #' Individual file variables
 #'
 #' The names of the variables in the individual files,
-#' in the correct order.
+#' in standard producer order; some columns may be absent in historical files.
 #'
 #' @name indiv_file_vars
 #' @docType data
@@ -20,7 +20,7 @@
 
 #' Demographic variables
 #'
-#' A vector containing the names of the demographic variables.
+#' A vector containing the names of the demographic variables, using the current producer's 2022 urban-rural classification.
 #'
 #' @name demog_vars
 #' @docType data
