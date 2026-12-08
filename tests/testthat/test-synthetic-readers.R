@@ -109,3 +109,18 @@ test_that("individual reader combines multiple years", {
     )
   )
 })
+
+test_that("FALSE returns a lazy dataset query", {
+  local_slf_files()
+  query <- read_slf_episode("2324", as_data_frame = FALSE)
+  expect_s3_class(query, "arrow_dplyr_query")
+  expect_identical(
+    query |>
+      dplyr::filter(recid == "01B") |>
+      dplyr::select(anon_chi) |>
+      dplyr::collect() |>
+      dplyr::arrange(anon_chi),
+    tibble::tibble(anon_chi = c("", "A", "B"))
+  )
+  expect_true(inherits(dplyr::compute(query), "Table"))
+})
