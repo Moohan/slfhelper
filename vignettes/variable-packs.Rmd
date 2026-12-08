@@ -18,15 +18,17 @@ knitr::opts_chunk$set(
 
 It is recommended to only choose the variables you need when reading in a Source Linkage File. This can be achieved by specifying a `col_select` argument to the relevant `read_slf_` function.
 
-This will result in the data being read in much faster as well as being easy to work with. The full episode and individual files have 200+ and 100+ variables respectively!
+This will result in the data being read in much faster as well as being easy to work with. The June 2026 reference layouts document 266 episode and 206 individual variables. Availability varies by year.
 
 
 ```{r load-package, include=FALSE}
 library(slfhelper)
+library(dplyr)
 ```
 
 ```{r column-example, eval=FALSE}
 library(slfhelper)
+library(dplyr)
 
 ep_data <- read_slf_episode(year = 1920, col_select = c("year", "anon_chi", "recid"))
 
@@ -34,20 +36,21 @@ indiv_data <- read_slf_individual(year = 1920, col_select = c("year", "anon_chi"
 ```
 
 ## Selecting variables using `tidyselect` functions
-It is now allowed to use `tidyselect` functions, such as `contains()` and `start_with()`, to select variables in relevant `read_slf_` function. One can also mix `tidyselect` functions with specified variables when selecting.
+It is now allowed to use `tidyselect` functions, such as `contains()` and `starts_with()`, to select variables in relevant `read_slf_` function. One can also mix `tidyselect` functions with specified variables when selecting.
 
 ```{r tidyselect, eval=FALSE}
 library(slfhelper)
+library(dplyr)
 ep_data <-
   read_slf_episode(
     year = 1920,
-    col_select = !tidyselect::contains("keytime")
+    col_select = !contains("keytime")
   )
 
 indiv_data <-
   read_slf_individual(
     year = 1920,
-    col_select = c("year", "anon_chi", "nsu", tidyselect::starts_with("sds"))
+    col_select = c("year", "anon_chi", "nsu", starts_with("sds"))
   )
 ```
 
@@ -103,26 +106,44 @@ These variable packs can be used in the column selection to simplify your code s
 For example to take some demographic data and LTC flags from the individual file.
 ```{r use-ltc-indiv, eval=FALSE}
 library(slfhelper)
+library(dplyr)
 
-indiv_ltc_data <- read_slf_individual(year = 1920, col_select = c("year", demog_vars, ltc_vars))
+indiv_ltc_data <- read_slf_individual(year = 1920, col_select = c("year", any_of(demog_vars), any_of(ltc_vars)))
 ```
 
 
 Or to get bedday information about Acute records from the episode file.
 ```{r use-beddays, eval=FALSE}
 library(slfhelper)
+library(dplyr)
 
 acute_beddays <- read_slf_episode(
   year = 1920,
-  col_select = c("year", "anon_chi", "hbtreatcode", "recid", ep_file_bedday_vars, "cij_pattype"),
+  col_select = c("year", "anon_chi", "hbtreatcode", "recid", any_of(ep_file_bedday_vars), "cij_pattype"),
   recid = c("01B", "GLS")
 )
 ```
 
+For a required variable, use `all_of()`. If it is missing from every requested year, the reader errors; if it is available in only some years, it supplies typed `NA` values and warns. Use `any_of()` for variables that may be absent from the entire selection. Missing values are not zeroes, and different classification vintages are not interchangeable.
+
 ## Conclusion
 
-You should be using the `column` argument when reading in data to increase the read speed, and reduce the amount of data you are loading into R. `slfhelper` provides a number of helpers to make picking and using the variables you need easier.
+You should be using the `col_select` argument when reading in data to increase the read speed, and reduce the amount of data you are loading into R. `slfhelper` provides a number of helpers to make picking and using the variables you need easier.
 
 If you would like any changes made to any existing packs, please [open an issue on GitHub](https://github.com/Public-Health-Scotland/slfhelper/issues).
 
 If you would like to suggest any additional variable packs, either [open an issue](https://github.com/Public-Health-Scotland/slfhelper/issues), or even [submit a pull request](https://usethis.r-lib.org/articles/pr-functions.html)!
+
+### Current and historical schemas
+
+The complete variable lists reflect the standard column order in the createslf producer, checked against the reference layouts dated 3 June 2026. They are not a guarantee that every historical file contains every listed column. The individual reference layout lists `ur*_2020`, whereas the current producer specifies `ur*_2022` for both file types. The demographic pack follows the producer. These classifications must not be treated as interchangeable. For older files, use optional selection and explicitly request any required historical classification, for example:
+
+```r
+library(slfhelper)
+library(dplyr)
+
+read_slf_individual(
+  "2425",
+  col_select = any_of(c(demog_vars, paste0("ur", c(8, 6, 3, 2), "_2020")))
+)
+```

@@ -21,6 +21,9 @@ a \link[tibble:tibble-package]{tibble}
 \description{
 Match on CHI numbers to a dataset using anon_chi
 }
+\details{
+Base64 identifiers are reversible and must be handled as sensitive data.
+}
 \examples{
 \dontrun{
 slf_1718 <- read_slf_individual("1718")

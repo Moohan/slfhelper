@@ -8,9 +8,9 @@ test_that("read multiple years works for individual file", {
   indiv <- read_slf_individual(
     c("1718", "1819"),
     col_select = c("year", "anon_chi", "age")
-  ) %>%
-    dplyr::group_by(year) %>%
-    dplyr::slice_sample(n = 50) %>%
+  ) |>
+    dplyr::group_by(year) |>
+    dplyr::slice_sample(n = 50) |>
     dplyr::ungroup()
 
   # Test for anything odd
@@ -38,9 +38,9 @@ test_that("read multiple years works for episode file", {
   ep <- read_slf_episode(
     c("1718", "1819"),
     col_select = c("year", "anon_chi")
-  ) %>%
-    dplyr::group_by(year) %>%
-    dplyr::slice_sample(n = 50) %>%
+  ) |>
+    dplyr::group_by(year) |>
+    dplyr::slice_sample(n = 50) |>
     dplyr::ungroup()
 
   # Test for anything odd

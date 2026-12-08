@@ -14,7 +14,7 @@ test_that("Reads individual file correctly", {
     "2122"
   )
   for (year in years) {
-    indiv_file <- read_slf_individual(year) %>%
+    indiv_file <- read_slf_individual(year) |>
       dplyr::slice_sample(n = 100)
 
     # Test for anything odd
@@ -30,7 +30,7 @@ test_that("Reads individual file correctly", {
 })
 
 test_that("column selection works", {
-  indiv_1718 <- read_slf_individual("1718", col_select = c("anon_chi")) %>%
+  indiv_1718 <- read_slf_individual("1718", col_select = c("anon_chi")) |>
     dplyr::slice_sample(n = 100)
 
   # Test for anything odd

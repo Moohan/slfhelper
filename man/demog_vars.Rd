@@ -5,12 +5,12 @@
 \alias{demog_vars}
 \title{Demographic variables}
 \format{
-An object of class \code{character} of length 30.
+An object of class \code{character} of length 31.
 }
 \usage{
 demog_vars
 }
 \description{
-A vector containing the names of the demographic variables.
+A vector containing the names of the demographic variables, using the current producer's 2022 urban-rural classification.
 }
 \keyword{data}

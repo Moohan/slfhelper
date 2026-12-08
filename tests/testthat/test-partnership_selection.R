@@ -9,7 +9,7 @@ test_that("Partnership filtering works", {
     "1718",
     partnerships = "S37000012",
     col_select = c("hscp2018")
-  ) %>%
+  ) |>
     dplyr::slice_sample(n = 1000)
 
   # Should only have Edinburgh codes
@@ -29,7 +29,7 @@ test_that("Can select multiple partnerships", {
     "1718",
     partnerships = c("S37000012", "S37000015"),
     col_select = c("hscp2018")
-  ) %>%
+  ) |>
     dplyr::slice_sample(n = 1000)
   # Should only have Edinburgh or Glasgow city codes
   expect_true(all(
@@ -51,7 +51,7 @@ test_that("Can still do filtering if variable is not selected", {
     "1718",
     partnerships = "S37000012",
     col_select = c("anon_chi")
-  ) %>%
+  ) |>
     dplyr::slice_sample(n = 1000)
 
   # We shouldn't have the partnership variable
@@ -71,7 +71,7 @@ test_that("Still reads all variables if just filtering", {
   indiv_1718_edinburgh <- read_slf_individual(
     "1718",
     partnerships = "S37000012"
-  ) %>%
+  ) |>
     dplyr::slice_sample(n = 1000)
 
   # Should only have Edinburgh codes
