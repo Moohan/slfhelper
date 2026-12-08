@@ -8,8 +8,5 @@ export(read_slf_individual)
 import(rlang)
 importFrom(lifecycle,deprecated)
 importFrom(magrittr,"%>%")
-importFrom(rlang,
-  ":=",
-  .data
-)
+importFrom(rlang,.data)
 importFrom(tibble,tibble)
