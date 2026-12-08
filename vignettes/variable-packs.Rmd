@@ -23,10 +23,12 @@ This will result in the data being read in much faster as well as being easy to 
 
 ```{r load-package, include=FALSE}
 library(slfhelper)
+library(dplyr)
 ```
 
 ```{r column-example, eval=FALSE}
 library(slfhelper)
+library(dplyr)
 
 ep_data <- read_slf_episode(year = 1920, col_select = c("year", "anon_chi", "recid"))
 
@@ -34,20 +36,21 @@ indiv_data <- read_slf_individual(year = 1920, col_select = c("year", "anon_chi"
 ```
 
 ## Selecting variables using `tidyselect` functions
-It is now allowed to use `tidyselect` functions, such as `contains()` and `start_with()`, to select variables in relevant `read_slf_` function. One can also mix `tidyselect` functions with specified variables when selecting.
+It is now allowed to use `tidyselect` functions, such as `contains()` and `starts_with()`, to select variables in relevant `read_slf_` function. One can also mix `tidyselect` functions with specified variables when selecting.
 
 ```{r tidyselect, eval=FALSE}
 library(slfhelper)
+library(dplyr)
 ep_data <-
   read_slf_episode(
     year = 1920,
-    col_select = !tidyselect::contains("keytime")
+    col_select = !contains("keytime")
   )
 
 indiv_data <-
   read_slf_individual(
     year = 1920,
-    col_select = c("year", "anon_chi", "nsu", tidyselect::starts_with("sds"))
+    col_select = c("year", "anon_chi", "nsu", starts_with("sds"))
   )
 ```
 
@@ -103,21 +106,25 @@ These variable packs can be used in the column selection to simplify your code s
 For example to take some demographic data and LTC flags from the individual file.
 ```{r use-ltc-indiv, eval=FALSE}
 library(slfhelper)
+library(dplyr)
 
-indiv_ltc_data <- read_slf_individual(year = 1920, col_select = c("year", tidyselect::any_of(demog_vars), tidyselect::any_of(ltc_vars)))
+indiv_ltc_data <- read_slf_individual(year = 1920, col_select = c("year", any_of(demog_vars), any_of(ltc_vars)))
 ```
 
 
 Or to get bedday information about Acute records from the episode file.
 ```{r use-beddays, eval=FALSE}
 library(slfhelper)
+library(dplyr)
 
 acute_beddays <- read_slf_episode(
   year = 1920,
-  col_select = c("year", "anon_chi", "hbtreatcode", "recid", tidyselect::any_of(ep_file_bedday_vars), "cij_pattype"),
+  col_select = c("year", "anon_chi", "hbtreatcode", "recid", any_of(ep_file_bedday_vars), "cij_pattype"),
   recid = c("01B", "GLS")
 )
 ```
+
+For a required variable, use `all_of()`. If it is missing from every requested year, the reader errors; if it is available in only some years, it supplies typed `NA` values and warns. Use `any_of()` for variables that may be absent from the entire selection. Missing values are not zeroes, and different classification vintages are not interchangeable.
 
 ## Conclusion
 
@@ -132,8 +139,11 @@ If you would like to suggest any additional variable packs, either [open an issu
 The complete variable lists reflect the standard column order in the createslf producer, checked against the reference layouts dated 3 June 2026. They are not a guarantee that every historical file contains every listed column. The individual reference layout lists `ur*_2020`, whereas the current producer specifies `ur*_2022` for both file types. The demographic pack follows the producer. These classifications must not be treated as interchangeable. For older files, use optional selection and explicitly request any required historical classification, for example:
 
 ```r
+library(slfhelper)
+library(dplyr)
+
 read_slf_individual(
   "2425",
-  col_select = tidyselect::any_of(c(demog_vars, paste0("ur", c(8, 6, 3, 2), "_2020")))
+  col_select = any_of(c(demog_vars, paste0("ur", c(8, 6, 3, 2), "_2020")))
 )
 ```

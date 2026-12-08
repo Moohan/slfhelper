@@ -26,8 +26,8 @@ year <- "1920" # Can always edit and change the year
 
 ## Stage 2 - Update Episode File Variables
 #-----------------------------------------------------------------------------
-ep_file_vars <- createslf::get_slf_episode_path(year) %>%
-  arrow::open_dataset(format = "parquet") %>%
+ep_file_vars <- createslf::get_slf_episode_path(year) |>
+  arrow::open_dataset(format = "parquet") |>
   names()
 
 # Save the 'ep_file_vars' object to the package's data directory
@@ -42,8 +42,8 @@ writeLines(
 
 ## Stage 3 - Update Individual File Variables
 #-----------------------------------------------------------------------------
-indiv_file_vars <- createslf::get_slf_individual_path(year) %>%
-  arrow::open_dataset(format = "parquet") %>%
+indiv_file_vars <- createslf::get_slf_individual_path(year) |>
+  arrow::open_dataset(format = "parquet") |>
   names()
 
 # Save the 'indiv_file_vars' object to the package's data directory

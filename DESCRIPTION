@@ -24,14 +24,11 @@ Depends:
 Imports: 
     arrow (>= 19.0.1.1),
     cli (>= 3.6.1),
-    dplyr (>= 1.1.2),
+    dplyr (>= 1.1.4),
     fs (>= 1.6.2),
-    lifecycle (>= 1.0.3),
-    magrittr (>= 2.0.3),
     openssl (>= 2.0.6),
     purrr (>= 1.0.1),
     rlang (>= 1.1.1),
-    stats,
     stringr (>= 1.5.0),
     tibble (>= 3.2.1),
     tidyselect (>= 1.2.1)
@@ -39,10 +36,13 @@ Suggests:
     covr (>= 3.5.1),
     hms (>= 1.1.3),
     knitr (>= 1.39),
+    lubridate,
     phsmethods (>= 0.2.1),
+    readr,
     rmarkdown (>= 2.14),
     spelling (>= 2.2),
     testthat (>= 3.2.0),
+    tidyr,
     withr
 VignetteBuilder: 
     knitr
